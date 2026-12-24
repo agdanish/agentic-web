@@ -6,6 +6,8 @@ import type { CheckInput, Link, Report, Result, Source, Verdict, Warning } from 
 export type * from "./types.ts";
 export { formatValue, PROMISE_LABELS } from "./format.ts";
 export { suggestRepair, type Repair } from "./repair.ts";
+export { siteKey } from "./chain.ts";
+export { keepablePromises, plansAndData, withChanges, type Change, type KeepablePromise } from "./change.ts";
 
 /** When a supplier is reached in several ways, the first verdict in this list wins. */
 const MOST_SERIOUS_FIRST: Verdict[] = ["broken", "not_stated", "kept", "out_of_scope"];
