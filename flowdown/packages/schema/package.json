@@ -7,7 +7,7 @@
     ".": "./src/index.ts",
     "./promises.schema.json": "./promises.schema.json"
   },
-  "dependencies": {
+  "devDependencies": {
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1"
   }

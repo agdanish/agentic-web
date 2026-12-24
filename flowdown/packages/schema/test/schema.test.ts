@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { validatePromises } from "../src/index.ts";
 
@@ -123,4 +124,10 @@ describe("promises.json format", () => {
   it.each([null, undefined, 1, "text", []])("rejects %j without throwing", (data) => {
     expect(validatePromises(data)).toMatchObject({ ok: false });
   });
+});
+
+it("src/validator.js is made from the current schema (npm run build:validator)", async () => {
+  // @ts-expect-error A build script in plain JavaScript.
+  const { buildValidator } = await import("../../../tools/build-validator.mjs");
+  expect(readFileSync(new URL("../src/validator.js", import.meta.url), "utf8") === buildValidator()).toBe(true);
 });

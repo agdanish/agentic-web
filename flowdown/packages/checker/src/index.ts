@@ -6,6 +6,7 @@ import type { CheckInput, Link, Report, Result, Source, Verdict, Warning } from 
 export type * from "./types.ts";
 export { formatValue, PROMISE_LABELS } from "./format.ts";
 export { suggestRepair, type Repair } from "./repair.ts";
+export { compareChains, type ChainChanges, type ValueChange } from "./compare.ts";
 export { siteKey } from "./chain.ts";
 export { keepablePromises, plansAndData, withChanges, type Change, type KeepablePromise } from "./change.ts";
 
