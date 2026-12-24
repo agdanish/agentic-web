@@ -1,1 +1,123 @@
-# agentic-web
+# Flowdown
+
+**Find the broken privacy promise in a software supply chain.**
+
+A company can promise its customers more than its suppliers have agreed to deliver. Each company looks fine alone. The conflict only shows when you compare the whole chain.
+
+Flowdown compares a company's published promises with those of its suppliers, and their suppliers.
+
+> Example: an HR company promises never to train AI on your data. Its supplier's supplier does.
+
+Built for the Cognizant Open Agentic Web Challenge.
+
+## Status
+
+Phase 1, in progress:
+
+- `promises.json`: an open format for publishing privacy promises
+- A checker that finds conflicts across a supplier chain
+- Four fictional demo companies
+- One minimal agentic website
+
+Planned: supplier map, live agent-to-agent checks, repair suggestions and a downloadable report.
+
+## What it checks
+
+| Promise | Broken when |
+|---|---|
+| Data location | A supplier uses a region the company did not promise |
+| Retention | A supplier keeps data longer than the company promised |
+| AI training | The company says "never", but a supplier trains by default |
+| Breach notice | Supplier delays exceed the promised time, if the clock starts when the supplier finds out |
+
+Every result includes a reason, both values, both sources and the path through the chain.
+
+## Verdicts
+
+- **kept**: the supplier's terms fit the promise
+- **broken**: the published terms conflict
+- **not_stated**: there is not enough information to decide
+- **out_of_scope**: the supplier does not handle this customer's data or plan
+
+Missing information is never counted as broken.
+
+## Why the breach clock matters
+
+A company promises notice within 48 hours. Its supplier takes 72.
+
+- **Clock starts when the company finds out:** no conflict. The company can still meet its 48 hours, but the customer may wait up to 120 hours in total.
+- **Clock starts when the supplier finds out:** broken, because 72 is more than 48.
+
+Flowdown records which clock applies instead of only comparing the numbers.
+
+## Quick start
+
+Requires Node.js 20 or later.
+
+```bash
+cd flowdown
+npm install
+npm test
+npm run demo
+```
+
+`npm run demo` prints the results for the fictional supplier chain.
+
+## Example promises.json
+
+```json
+{
+  "schemaVersion": "0.1",
+  "company": "Example HR (fictional)",
+  "site": "https://hr.example",
+  "lastUpdated": "2026-12-24",
+  "promises": {
+    "aiTraining": {
+      "value": "never",
+      "sourceUrl": "https://hr.example/privacy",
+      "sourceQuote": "We never use customer data to train AI."
+    },
+    "breachNotice": {
+      "value": { "hours": 48, "clockStart": "own_awareness" },
+      "sourceUrl": "https://hr.example/security",
+      "sourceQuote": "We notify you within 48 hours of becoming aware."
+    },
+    "dataLocation": { "value": "not_stated" },
+    "retention": { "value": "not_stated" }
+  },
+  "suppliers": [
+    {
+      "site": "https://email.example",
+      "purpose": "Sending email",
+      "dataTypes": ["name", "email"],
+      "plans": ["standard"]
+    }
+  ]
+}
+```
+
+## Project structure
+
+```text
+flowdown/
+├─ packages/
+│  ├─ schema/     promises.json format and types
+│  └─ checker/    conflict rules and tests
+├─ demo/          four fictional companies
+└─ site/          minimal agentic website
+```
+
+## No AI in the verdicts
+
+Plain code decides every verdict, with no AI and no network calls. The same input always gives the same result.
+
+## Limits
+
+- Flowdown checks what companies **say**, not what they **do**.
+- Results depend on the published files being accurate and current.
+- All demo companies are fictional.
+- This is not legal advice. Use the results as questions to ask a vendor.
+
+## License
+
+See the repository's license.

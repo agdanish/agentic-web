@@ -1,0 +1,111 @@
+# Flowdown: setup, rules and limits
+
+What Flowdown is for is in the [project README](../README.md). This page covers how to run it and exactly how it decides.
+
+## Setup
+
+Node.js 20 or later runs the packages, the tests and the demo. The official site tools need Node.js 22.
+
+```bash
+cd flowdown
+npm install
+npm test            # all tests
+npm run typecheck
+npm run demo        # the fictional chain as a table
+```
+
+## What is here
+
+| Path | What it is |
+| --- | --- |
+| `packages/schema` | `promises.schema.json` (JSON Schema), the TypeScript types and `validatePromises()` |
+| `packages/checker` | `checkChain()`, which returns one result per promise per supplier |
+| `demo` | Four fictional companies and the table command |
+| `site-plain` | The HR company's page before the starter process |
+| `site` | The same page with its agent. `site/runtime` is the official runtime, copied unchanged |
+
+## Using the checker
+
+```ts
+import { checkChain } from "@flowdown/checker";
+
+const report = checkChain({
+  root: "https://hr.example",
+  files,                       // parsed promises.json files, in any order
+  customer: { plan: "standard", dataTypes: ["name", "email"] },
+});
+```
+
+`report.results` holds the verdicts. `report.warnings` lists missing, invalid and duplicate files, and supplier loops.
+
+## The rules
+
+Scope is decided first, then missing data, then the comparison.
+
+**Scope.** A supplier is `out_of_scope` when its entry does not list the customer's plan or any of the customer's data types. Data types are followed down the chain: a company can only pass on data that reached it. Everything reached only through an out-of-scope supplier is out of scope too. Names are compared as text, ignoring case.
+
+**Missing data.** If the company, the supplier or the supplier's file does not state a promise, the result is `not_stated`, never `broken`.
+
+**Data location.** `broken` if the supplier uses a region the company did not promise. Regions are ISO country codes, `EU` or `EEA`. A country fits inside a promised `EU` or `EEA`, but `EU` does not fit inside one promised country.
+
+**Retention.** `broken` if the supplier keeps data for more days than promised. The same number is `kept`.
+
+**AI training.**
+
+| The company says | Supplier: never | opt_in | opt_out | yes |
+| --- | --- | --- | --- | --- |
+| never | kept | kept, with a note | broken | broken |
+| opt_in | kept | kept | broken | broken |
+| opt_out | kept | kept | kept | broken |
+| yes | kept | kept | kept | kept |
+
+**Breach notice.** The hours of every supplier on the path are added up.
+
+- The company's clock is `own_awareness`: `kept`, with the worst-case total, which is the suppliers' hours plus the company's own.
+- The company's clock is `supplier_awareness`: `broken` if the suppliers' total is more than the promised hours.
+- Any clock or time on the path is unknown: `not_stated`.
+
+**Several routes to one supplier.** Each supplier still gets one result per promise: the most serious one, in the order `broken`, `not_stated`, `kept`, `out_of_scope`. Loops are followed once and reported. After 10,000 routes the search stops with a warning, and nothing is then called `kept` or `out_of_scope`.
+
+## Limits
+
+- It checks what companies **say**, not what they **do**.
+- It is **not legal advice**. Use the results as questions to ask a vendor.
+- It trusts the files. It does not check that a quote is really at its source URL.
+- The customer's plan name is compared at every level. A supplier may name its own plans differently, which can make a deeper supplier look `out_of_scope`. The reason names the plans, so check those results.
+- If a supplier in the middle of a path counts its hours from when its own supplier finds out, the added total can be higher than the real one. The result has a note when this applies.
+
+## The site
+
+`site` was made from `site-plain` with the official [agentify-website skill](https://github.com/cognizant-ai-labs/agentic-web/blob/main/skills/agentify-website/SKILL.md) (upstream commit `287d599`). It has one agent, `pebble_hr_assistant`, with one read-only action, `get_privacy_promises`, which returns `site/promises.json`. The agent cannot change anything, give legal advice or say what suppliers promise.
+
+The visitor's messages and the promises file go to the model provider the visitor picks, on the visitor's own key. Other agent sites can call the network at `<site folder>/pebble_hr`, but get no site data that way yet.
+
+`site/promises.json`, `site-plain/promises.json` and `demo/companies/hr.json` must stay the same. A test checks this.
+
+### Run and check it
+
+The official tools are not in this repository. Get them once, outside it:
+
+```bash
+git clone https://github.com/cognizant-ai-labs/agentic-web ../../agentic-web-upstream
+UPSTREAM=../../agentic-web-upstream
+```
+
+Then, from `flowdown`:
+
+```bash
+# After changing site/pebble_hr.hocon or site/agent-manifest.json (add --check to only check)
+node $UPSTREAM/skills/agentify-website/scripts/build_network.mjs site/pebble_hr.hocon --manifest site/agent-manifest.json
+
+node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs site --port 8080
+
+# In a second terminal
+node $UPSTREAM/conformance/check_site.mjs http://localhost:8080/ --local-site
+```
+
+The check needs Chrome or Chromium, run as a normal user rather than root. Without a key it skips one real model request and can still pass. To include that request, set `CONFORMANCE_OTARI_API_KEY` in your shell. Never commit a key.
+
+To try the chat, open the site and add a key with a low spending limit under **⚙ AI model settings**. Afterwards delete the saved setup and close the tab, because on localhost the key is also kept in a cookie.
+
+`site/_headers` sets the headers the site needs on Netlify and compatible hosts.
