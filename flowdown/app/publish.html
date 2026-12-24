@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The browser itself refuses any request this page's code would make. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Make a promises.json: Flowdown</title>
+  <meta name="description" content="Make a promises.json file, so customers and their agents can check your privacy promises against your suppliers'.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="publish.js"></script>
+</head>
+<body>
+  <header class="band top">
+    <a class="wordmark" href="index.html">Flowdown</a>
+    <nav aria-label="Page">
+      <a href="index.html">Check a company</a>
+      <a href="#publish">How to publish</a>
+      <a href="https://github.com/agdanish/agentic-web">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <section class="band hero">
+      <div>
+        <h1>Make a promises.json for your company</h1>
+        <p>Say what you promise, where you say it, and which suppliers handle customer data. Nothing you type leaves this page.</p>
+      </div>
+    </section>
+    <section class="band maker">
+      <form id="maker">
+        <fieldset>
+          <legend>Your company</legend>
+          <label>Name <input type="text" name="company" autocomplete="organization"></label>
+          <label>Web address <input type="text" name="site" inputmode="url" placeholder="https://your-company.com"></label>
+        </fieldset>
+        <div id="promises"></div>
+        <div id="suppliers"></div>
+        <button id="add-supplier" type="button" class="quiet">Add a supplier</button>
+      </form>
+      <div class="preview">
+        <h2>Your file</h2>
+        <p id="state" role="status"></p>
+        <ul id="problems"></ul>
+        <p class="buttons">
+          <button id="check" type="button" class="main">Check it against your suppliers</button>
+          <button id="save" type="button" class="quiet">Download</button>
+        </p>
+        <pre tabindex="0" aria-label="promises.json"><code id="preview"></code></pre>
+      </div>
+    </section>
+    <section id="publish" class="band how">
+      <h2>Publish it in two steps</h2>
+      <div class="columns">
+        <div>
+          <h3>Upload the file</h3>
+          <p>Put it at the top of your site, so it opens at <code>https://your-company.com/promises.json</code>.</p>
+        </div>
+        <div>
+          <h3>Let other sites read it</h3>
+          <p>Send the header <code>Access-Control-Allow-Origin: *</code> with that one file. It is public anyway.</p>
+        </div>
+        <div>
+          <h3>On Netlify or Cloudflare Pages</h3>
+          <p>Add these lines to the file named <code>_headers</code>:</p>
+          <pre><code>/promises.json
+  Access-Control-Allow-Origin: *</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

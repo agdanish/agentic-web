@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "tidewell_hosting"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

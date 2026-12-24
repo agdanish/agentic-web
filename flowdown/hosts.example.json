@@ -1,0 +1,7 @@
+{
+  "app": "https://your-flowdown.netlify.app",
+  "hr": "https://your-pebble-hr.netlify.app",
+  "email": "https://your-larkpost-email.netlify.app",
+  "backup": "https://your-cellarstone-backup.netlify.app",
+  "hosting": "https://your-tidewell-hosting.netlify.app"
+}

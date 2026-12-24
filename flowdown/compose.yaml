@@ -1,0 +1,8 @@
+# All five sites for local use: docker compose up --build
+# The ports are open only to this computer.
+services:
+  sites:
+    build: .
+    ports:
+      - "127.0.0.1:8080-8083:8080-8083"
+      - "127.0.0.1:8090:8090"

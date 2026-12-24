@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidewell Hosting (fictional)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <aside class="notice" aria-label="About this demo">Tidewell Hosting is a fictional company, made up for the Flowdown demo.</aside>
+  <main>
+    <header class="hero">
+      <div>
+        <h1>Tidewell Hosting</h1>
+        <p>Dedicated servers for software companies.</p>
+        <a class="button" href="#assistant">Ask our assistant</a>
+      </div>
+      <svg viewBox="0 0 320 240" aria-hidden="true"><path d="M84 26h168v204H84z" fill="#22282f"/><path d="M70 14h168v204H70z" fill="#dfe5ea"/><g fill="#46515e"><path d="M82 28h144v38H82zM82 74h144v38H82zM82 120h144v38H82zM82 166h144v38H82z"/></g><g fill="#7fe0a3"><circle cx="100" cy="47" r="6"/><circle cx="100" cy="93" r="6"/><circle cx="100" cy="185" r="6"/></g><circle cx="100" cy="139" r="6" fill="#ffc23d"/><path d="M130 47h80M130 93h80M130 139h80M130 185h80" stroke="#aeb9c4" stroke-width="4" stroke-dasharray="6 5"/></svg>
+    </header>
+
+    <section id="privacy" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Our privacy promises</h2>
+      <dl>
+        <div><dt>Data location</dt>
+        <dd>Dedicated servers run in our United States facility.</dd></div>
+        <div><dt>Retention</dt>
+        <dd>Disks are wiped within 30 days of cancellation.</dd></div>
+        <div><dt>AI training</dt>
+        <dd>We never access or train on hosted data.</dd></div>
+        <div><dt>Breach notice</dt>
+        <dd>We report incidents within 24 hours of detection.</dd></div>
+      </dl>
+      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>, so other companies' agents can read them.</p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Tidewell Hosting</h2>
+      <p>The assistant answers questions about our published privacy promises and the suppliers we use.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

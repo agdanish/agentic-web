@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tidewell_hosting",
+      "front_man": "tidewell_hosting_assistant",
+      "aliases": [
+        "tidewell_hosting",
+        "tidewell_hosting_assistant"
+      ],
+      "url": "tidewell_hosting"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

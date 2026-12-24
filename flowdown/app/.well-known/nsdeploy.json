@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "flowdown",
+      "front_man": "flowdown_assistant",
+      "aliases": [
+        "flowdown",
+        "flowdown_assistant"
+      ],
+      "url": "flowdown"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

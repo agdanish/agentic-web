@@ -1,0 +1,9 @@
+body { margin: 0; background: #fbfaf7; color: #22302c; font: 17px/1.6 system-ui, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+h1, h2 { line-height: 1.2; }
+a { color: #17604d; }
+dl { display: grid; grid-template-columns: 160px 1fr; gap: 12px 24px; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+.notice { padding: 8px 12px; border: 1px solid #d9c98a; background: #fdf6dc; font-size: 15px; }
+@media (max-width: 600px) { dl { grid-template-columns: 1fr; gap: 4px; } dd { margin-bottom: 12px; } }

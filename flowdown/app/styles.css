@@ -1,0 +1,301 @@
+@font-face { font-family: Literata; src: url(fonts/literata.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+:root {
+  color-scheme: light;
+  --ink: #10131a; --soft: #4b5361; --line: #cfd6df; --wash: #f1f5fa;
+  --blue: #0b4f8a; --red: #b80f1e; --red-wash: #fdecec;
+  --amber: #7a5200; --amber-wash: #fff3d1; --green: #1b6440; --grey: #5a6270;
+  --serif: Literata, Georgia, serif; --sans: system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 var(--serif); overflow-x: clip; }
+h1, h2, h3 { line-height: 1.15; font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(32px, 4.4vw, 52px); }
+h2 { font-size: clamp(26px, 3vw, 36px); }
+h3 { font-size: 21px; }
+p { margin: 12px 0; max-width: 68ch; }
+a { color: var(--blue); }
+code { font-size: .9em; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; padding: 8px 12px; background: #fff; z-index: 2; }
+.band { padding: clamp(32px, 4.5vw, 64px) max(16px, calc((100vw - 1200px) / 2)); }
+
+.top { background: var(--blue); color: #fff; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding-block: 12px; }
+.top a { color: #fff; text-decoration: none; display: inline-block; padding: 8px 0; }
+.top a:hover { text-decoration: underline; }
+.top :focus-visible, .hero :focus-visible, .how :focus-visible { outline-color: #ffd36b; }
+.wordmark { font-size: 22px; font-weight: 700; }
+nav { display: flex; flex-wrap: wrap; gap: 0 22px; font: 15px var(--sans); }
+
+.hero { background: var(--blue); color: #fff; padding-top: clamp(20px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px 64px; align-items: end; }
+.hero p { font-size: 18px; }
+#check-form { font-family: var(--sans); display: grid; gap: 16px; }
+#check-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; }
+#check-form legend { padding: 0 0 6px; font-size: 15px; }
+#check-form p { margin: 0; font-size: 14px; }
+#plans, #data-types { display: flex; flex-wrap: wrap; gap: 0 20px; width: 100%; }
+#plans { gap: 0; }
+.segments label { flex: 1; cursor: pointer; }
+.segments input { position: absolute; opacity: 0; }
+.segments span { display: block; padding: 10px 16px; text-align: center; border: 1px solid #fff; }
+.segments label:first-of-type span { border-radius: 6px 0 0 6px; }
+.segments label:last-of-type span { border-radius: 0 6px 6px 0; border-left: 0; }
+.segments input:checked + span { background: #fff; color: var(--blue); font-weight: 600; }
+.segments input:focus-visible + span { outline: 3px solid #ffd36b; outline-offset: 2px; }
+.ticks label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.ticks input { width: 20px; height: 20px; accent-color: #fff; }
+#form-error { font-weight: 600; }
+#form-error:empty { display: none; }
+
+button { font: 600 15px var(--sans); }
+.main, .quiet, #ask-live { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; }
+.quiet { background: #fff; color: var(--blue); }
+.quiet:hover { background: var(--wash); }
+.main:hover, #ask-live:hover { background: #083d6b; }
+.main:disabled { background: #6c7685; border-color: #6c7685; cursor: default; }
+.buttons, .tries { display: flex; flex-wrap: wrap; gap: 10px; }
+.tries { margin-top: 12px; }
+
+.find { background: var(--wash); padding-block: clamp(24px, 3vw, 40px); }
+.find h2 { font-size: clamp(23px, 2.4vw, 29px); }
+.find label { display: block; margin-bottom: 6px; font: 600 15px var(--sans); }
+.find-row { display: flex; flex-wrap: wrap; gap: 10px; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #77818f; border-radius: 6px; background: #fff; color: var(--ink); font: 16px var(--sans); }
+.find-row input { flex: 1 1 320px; width: auto; }
+textarea { font: 14px/1.5 ui-monospace, monospace; }
+.find details { margin-top: 14px; }
+.find details > * { margin-bottom: 10px; }
+#find-status { font-weight: 600; overflow-wrap: anywhere; }
+#find-status:empty { display: none; }
+#agree { width: min(560px, 92vw); border: 0; border-radius: 10px; padding: 24px; font: 17px/1.5 var(--serif); color: var(--ink); }
+#agree::backdrop { background: rgb(16 19 26 / .55); }
+#agree-list { list-style: none; padding: 0; margin: 16px 0; max-height: 40vh; overflow: auto; }
+#agree-list li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#agree-list span { display: block; color: var(--soft); font: 15px var(--sans); }
+
+#what-if { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 20px; padding: 14px 18px; border: 2px dashed var(--blue); border-radius: 8px; }
+#what-if[hidden] { display: none; }
+#what-if ul { margin: 4px 0 0; padding-left: 20px; }
+
+#changes { margin-top: 20px; padding: 16px 18px; border-radius: 8px; background: var(--amber-wash); }
+#changes[hidden] { display: none; }
+#changes ul { margin: 8px 0 0; padding-left: 20px; }
+#changes .worse { color: var(--red); font-weight: 600; }
+#changes-none { color: var(--soft); }
+#changes-none:empty { display: none; }
+
+#keep-title { margin-top: 48px; }
+#keep-list { list-style: none; margin: 20px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; }
+#keep-list li { border-top: 3px solid var(--line); padding-top: 12px; }
+#keep-list li:has(.changed) { border-color: var(--red); }
+#keep-list h4 { margin: 0; font: 600 15px var(--sans); color: var(--soft); }
+#keep-list p { margin: 6px 0; }
+#keep-list .value { font-size: 24px; line-height: 1.2; font-weight: 600; }
+#keep-list .why { font: 15px/1.45 var(--sans); color: var(--soft); }
+
+.heading-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 16px; }
+#result-origin { margin: 6px 0 0; color: var(--soft); }
+#result-warnings { color: var(--amber); }
+#result-warnings:empty { display: none; }
+
+/* The page for making a promises.json. */
+.maker { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+.maker fieldset { border: 0; border-top: 1px solid var(--line); margin: 0 0 8px; padding: 18px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+.maker legend { float: left; grid-column: 1 / -1; padding: 0; font-size: 21px; font-weight: 600; }
+.maker label { display: block; font: 600 15px var(--sans); }
+.maker label > * { margin-top: 5px; font-weight: 400; }
+.maker .wide { grid-column: 1 / -1; }
+.maker small { display: block; font: 14px/1.4 var(--sans); color: var(--soft); }
+.maker [hidden] { display: none; }
+.preview { position: sticky; top: 16px; }
+pre { overflow: auto; margin: 0; padding: 16px; border-radius: 8px; background: var(--ink); color: #eef3f8; font: 13px/1.5 ui-monospace, monospace; }
+.preview pre { max-height: 55vh; }
+#problems { padding-left: 20px; color: var(--red); font: 15px/1.45 var(--sans); }
+#problems:empty { display: none; }
+
+/* The chain. Each column is one step further down it, and chain.ts draws the lines. */
+#chain { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 88px); margin-top: 28px; }
+#chain > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#chain path { fill: none; stroke: #7d8796; stroke-width: 2; }
+#chain path.unused { stroke-dasharray: 5 6; stroke: #a9b1bd; }
+#chain path.on-path { stroke: var(--blue); stroke-width: 4; }
+#chain path.on-path.broken { stroke: var(--red); }
+.column { display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.company { position: relative; background: #fff; border: 1px solid #8d97a5; border-radius: 8px; overflow: hidden; }
+.company.root { border: 2px solid var(--blue); }
+.company.has-broken { border: 2px solid var(--red); }
+.company.unused { border-style: dashed; }
+.company header { padding: 12px 14px 10px; background: var(--wash); }
+.company.has-broken header { background: var(--red-wash); }
+.company header p { margin: 2px 0 0; font: 14px/1.4 var(--sans); color: var(--soft); }
+.promise { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; width: 100%; min-height: 54px; padding: 7px 14px; border: 0; border-top: 1px solid var(--line); background: #fff; color: var(--ink); font: 15px/1.35 var(--sans); text-align: left; }
+button.promise { cursor: pointer; }
+button.promise:hover { background: var(--wash); }
+button.promise:focus-visible { outline-offset: -3px; }
+.promise small { display: block; font-size: 13px; color: var(--soft); }
+.promise[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.promise[aria-pressed="true"] small { color: #d5dae2; }
+
+.verdict { display: inline-block; white-space: nowrap; font: 600 13px/1.5 var(--sans); padding: 2px 8px; border-radius: 4px; background: #e9ecf1; color: #434b58; }
+.verdict.broken { background: var(--red); color: #fff; }
+.verdict.not_stated { background: var(--amber-wash); color: var(--amber); }
+.verdict.kept { background: #dff1e6; color: var(--green); }
+
+#evidence { margin: 28px 0 56px; border-top: 3px solid var(--ink); padding-top: 18px; }
+#evidence.broken { border-color: var(--red); }
+#evidence h3 { font-size: 25px; margin-top: 8px; }
+.versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 48px; }
+.versus figure { margin: 12px 0 0; }
+.versus figcaption { font: 14px/1.45 var(--sans); color: var(--soft); }
+blockquote { margin: 0 0 8px; font-size: clamp(20px, 2.1vw, 25px); line-height: 1.35; }
+#evidence .path { font: 15px var(--sans); color: var(--soft); }
+
+.lead { color: var(--soft); }
+#result-repairs { list-style: none; padding: 0; margin: 0; }
+#result-repairs > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 48px; padding: 22px 0; border-top: 1px solid var(--line); }
+#result-repairs h4 { margin: 8px 0 0; font-size: 19px; }
+#result-repairs p { margin: 8px 0; }
+.question { background: var(--wash); padding: 14px 18px; border-radius: 8px; align-self: start; }
+#all-results { margin-top: 20px; border-top: 1px solid var(--line); }
+#all-results > summary { padding: 14px 0; font-size: 19px; font-weight: 600; }
+summary { cursor: pointer; }
+table { border-collapse: collapse; width: 100%; font: 15px/1.45 var(--sans); }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+td:last-child { width: 42%; overflow-wrap: anywhere; }
+td p { margin: 6px 0; }
+
+.assistant { background: var(--wash); }
+.live-intro { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px 64px; }
+.assistant-note { font-size: 15px; color: var(--soft); }
+#companies { list-style: none; margin: 12px 0; padding: 0; }
+#companies li { padding: 9px 0; border-bottom: 1px solid #c3cfdb; }
+#companies span { color: var(--soft); font: 15px var(--sans); }
+#live-done { font-weight: 600; }
+#assistant-status { font: 15px var(--sans); }
+
+.how { background: var(--blue); color: #fff; }
+.how .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 48px; margin: 28px 0; }
+.how dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 32px; margin: 28px 0; padding-top: 24px; border-top: 1px solid #7fa6c9; }
+.how dd { margin: 8px 0 0; font-size: 16px; }
+.foot { background: var(--ink); color: #fff; padding-block: 18px; font: 15px var(--sans); }
+.foot a { color: #fff; }
+
+@media (max-width: 860px) {
+  #keep-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero, .live-intro, #result-repairs > li { grid-template-columns: minmax(0, 1fr); }
+  .how dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The chain reads from top to bottom, and each card says who uses it. */
+  #chain { grid-auto-flow: row; gap: 20px; }
+  #chain > svg { display: none; }
+  .column { gap: 20px; }
+}
+@media (max-width: 860px) { .maker { grid-template-columns: minmax(0, 1fr); } .preview { position: static; } }
+@media (max-width: 480px) { .maker fieldset { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 861px) { .used-by { display: none; } }
+@media (max-width: 700px) {
+  #keep-list { grid-template-columns: minmax(0, 1fr); }
+  .how .columns { grid-template-columns: minmax(0, 1fr); }
+  .versus { grid-template-columns: minmax(0, 1fr); }
+  thead { display: none; }
+  tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  td, td:last-child { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); width: auto; border: 0; padding: 3px 0; }
+  td::before { content: attr(data-label); color: var(--soft); }
+  td > * { grid-column: 2; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
+
+/* The runtime reads these variables for its chat, settings and agent panels.
+   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
+   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
+   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
+   --ns-accent also underlines the chat header. */
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #1f2328;
+  --ns-primary: #0b4f8a;
+  --ns-accent: #0b4f8a;
+  --ns-border: #d0d7de;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f6f8fa;
+  --ns-muted: #59636e;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
+/* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
+   --ns-bg, or bot replies lose their bubble. */
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+/* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+/* Site label rules add margins and bold text, and the inputs inside the labels inherit
+   the weight. */
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+/* Chat forms label radio groups with a legend, so site legend fonts would reach them. */
+#agent-app .ns-w-label { font-family: inherit; }
+/* Site label rules add margins to chat form fields and make their options bold. */
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+/* The runtime sizes radio and multi-choice options but not the checkbox label. */
+#agent-app .ns-w-toggle { font-size: 13px; }
+/* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
+#agent-app button { margin: 0; }
+/* Chat choices are buttons with a light background. A site's button color can hide their
+   titles. */
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+/* A site's button:hover background also reaches the runtime's plain buttons, behind
+   their dark text. Keep the runtime's own backgrounds. */
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+/* The runtime's message rule hides the partner consent card's own background, and its
+   Decline label then has too little contrast. */
+#agent-app .ns-consent { background: #fffbeb; }
+/* While a consent card waits, the status line above it already says "Contacting", though
+   nothing has been sent. Hide it until the visitor answers. */
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+/* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
+   let the consent card's buttons shrink and split their labels. */
+#agent-app .ns-msg { overflow-wrap: break-word; }
+/* On a phone the consent card is too narrow for its three buttons in one row, and
+   "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
+   Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
+   wrapped buttons lined up on the left. */
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+/* site.js's dialog: the details in two columns, and a plain decline button, so the two
+   choices do not look the same. */
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  /* On a phone, each detail goes under its label, so an email is not split. */
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}

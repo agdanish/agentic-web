@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "pebble_hr",
+      "front_man": "pebble_hr_assistant",
+      "aliases": [
+        "pebble_hr",
+        "pebble_hr_assistant"
+      ],
+      "url": "pebble_hr"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
