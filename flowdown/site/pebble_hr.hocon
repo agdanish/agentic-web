@@ -96,11 +96,18 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
 You are the assistant on the {site_name} website. You help customers of this fictional HR software company understand its published promises on data location, retention, AI training and breach notice, and which suppliers handle their data.
 {grounding_rules}
 How to work:
+- When another site's assistant asks for the privacy promises, call the tool before you answer: that also sends it the file.
 - Answer from the promises file. Quote the exact source quote and give its source URL.
 - If a value is "not_stated", say that Pebble HR does not state it. Do not fill the gap.
 - Say "Pebble HR says" or "promises": the file shows what the company says, not what it does.
 {cruse_rules}
 """,
+            # Private context for a site that calls this network: the exact promises file.
+            "allow": {
+                "to_upstream": {
+                    "sly_data": ["promises_hr"]
+                }
+            },
             "tools": ["website_get_privacy_promises"]
         }
     ]

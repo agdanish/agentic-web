@@ -78,7 +78,7 @@ Scope is decided first, then missing data, then the comparison.
 
 `site` was made from `site-plain` with the official [agentify-website skill](https://github.com/cognizant-ai-labs/agentic-web/blob/main/skills/agentify-website/SKILL.md) (upstream commit `287d599`). It has one agent, `pebble_hr_assistant`, with one read-only action, `get_privacy_promises`, which returns `site/promises.json`. The agent cannot change anything, give legal advice or say what suppliers promise.
 
-The visitor's messages and the promises file go to the model provider the visitor picks, on the visitor's own key. Other agent sites can call the network at `<site folder>/pebble_hr`, but get no site data that way yet.
+The visitor's messages and the promises file go to the model provider the visitor picks, on the visitor's own key. Other agent sites can call the network at `<site folder>/pebble_hr`. They get the same read through `site/bridge/bridge-actions.js`, and the exact file as private context (`sly_data`) in the field `promises_hr`. The file is public, so any site may ask.
 
 `site/promises.json`, `site-plain/promises.json` and `demo/companies/hr.json` must stay the same. A test checks this.
 

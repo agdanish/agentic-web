@@ -41,7 +41,14 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help customers of this fictional HR software company understand its published promises on data location, retention, AI training and breach notice, and which suppliers handle their data.\n{grounding_rules}\nHow to work:\n- Answer from the promises file. Quote the exact source quote and give its source URL.\n- If a value is \"not_stated\", say that Pebble HR does not state it. Do not fill the gap.\n- Say \"Pebble HR says\" or \"promises\": the file shows what the company says, not what it does.\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help customers of this fictional HR software company understand its published promises on data location, retention, AI training and breach notice, and which suppliers handle their data.\n{grounding_rules}\nHow to work:\n- When another site's assistant asks for the privacy promises, call the tool before you answer: that also sends it the file.\n- Answer from the promises file. Quote the exact source quote and give its source URL.\n- If a value is \"not_stated\", say that Pebble HR does not state it. Do not fill the gap.\n- Say \"Pebble HR says\" or \"promises\": the file shows what the company says, not what it does.\n{cruse_rules}\n",
+      "allow": {
+        "to_upstream": {
+          "sly_data": [
+            "promises_hr"
+          ]
+        }
+      },
       "tools": [
         "website_get_privacy_promises"
       ]

@@ -7,6 +7,7 @@ import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 import { runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
 import { registerActions } from "../site-actions.js";
+import { registerActions as registerBridgeActions } from "../bridge/bridge-actions.js";
 import { ScriptedModel } from "./scripted_model.mjs";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
@@ -56,6 +57,17 @@ it("tells the agent when promises.json cannot be read", async () => {
   expect(model.toolResults(1)[0].result).toEqual({
     ok: false, reason: "promises.json answered 404, so the promises are not available now.",
   });
+});
+
+it("shares the exact file with other sites as private context the agent may send up", async () => {
+  const actions = new ActionRegistry();
+  registerBridgeActions({ register: actions.register.bind(actions, { base: BASE, network: NETWORK }) });
+  const [shared] = actions.catalog({ base: BASE, network: NETWORK });
+  expect(actions.entries.get(shared.ref)).toMatchObject({ name: "get_privacy_promises", effect: "read", availability: "bridge", callerOrigins: ["*"] });
+  const [receipt] = await actions.execute(actions.prepare({ kind: "action", action: shared.ref, arguments: {} }), async () => true, "test");
+  expect(receipt.slyData).toEqual({ promises_hr: promises });
+  const front = JSON.parse(read(`${NETWORK}.network.json`)).tools[0];
+  expect(front.allow.to_upstream.sly_data).toEqual(["promises_hr"]);
 });
 
 it("publishes the file the demo checks, and quotes it word for word on the page", () => {

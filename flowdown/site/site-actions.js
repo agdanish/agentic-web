@@ -5,7 +5,7 @@
 /**
  * Describes the site's operations as actions the agents can call.
  */
-class SiteActions {
+export class SiteActions {
   /**
    * The published promises, next to this file.
    */
@@ -17,7 +17,16 @@ class SiteActions {
    * :param actions: The runtime registry facade with a register(definition) method.
    */
   static registerActions(actions) {
-    actions.register({
+    actions.register(SiteActions.definition());
+  }
+
+  /**
+   * Describe the read. bridge/bridge-actions.js shares the same one with other sites.
+   *
+   * :return: The action definition.
+   */
+  static definition() {
+    return {
       name: "get_privacy_promises",
       description: "Read Pebble HR's published promises.json: its promises on data location, retention (days until deletion after the contract ends), AI training and breach notice, each with its source, and the suppliers it uses, with the data types and customer plans each one covers. For breach notice, clockStart own_awareness means the hours start when Pebble HR itself finds out, and supplier_awareness when its supplier does. Changes nothing. Call it before answering any question about promises, data or suppliers, and again in each turn that needs it.",
       effect: "read",
@@ -27,7 +36,7 @@ class SiteActions {
         additionalProperties: false,
       },
       execute: SiteActions.readPromises,
-    });
+    };
   }
 
   /**
