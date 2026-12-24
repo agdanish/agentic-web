@@ -1,5 +1,4 @@
 import type { Report, Verdict } from "@flowdown/checker";
-import { short } from "./dom.ts";
 import { BOX, layOut } from "./layout.ts";
 
 const COLORS: Record<Verdict | "root", { fill: string; line: string }> = {
@@ -20,7 +19,7 @@ function svg(tag: string, attributes: Record<string, string | number>, text = ""
 /** Draw the chain. Colors are set on the shapes, so the map looks the same in the downloaded report. */
 export function drawMap(report: Report): SVGElement {
   const { boxes, width, height } = layOut(report);
-  const label = `Supplier map. ${[...boxes.values()].map((box) => `${short(box.name)}: ${box.status}`).join(". ")}.`;
+  const label = `Supplier map. ${[...boxes.values()].map((box) => `${box.name}: ${box.status}`).join(". ")}.`;
   const map = svg("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img", "aria-label": label, "font-family": "system-ui, sans-serif" });
 
   for (const link of report.links) {
@@ -38,7 +37,7 @@ export function drawMap(report: Report): SVGElement {
   }
   for (const box of boxes.values()) {
     const { fill, line } = COLORS[box.verdict ?? "root"];
-    const name = short(box.name);
+    const name = box.name;
     const group = svg("g", {});
     group.append(
       svg("title", {}, `${name} (${box.site})`),

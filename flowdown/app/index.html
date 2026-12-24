@@ -3,67 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flowdown</title>
-  <link rel="icon" href="data:,">
+  <title>Flowdown: find the broken privacy promise</title>
+  <meta name="description" content="Checks whether a software company's privacy promises hold up against its suppliers' terms, and their suppliers'.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b4f8a'/%3E%3Cpath d='M7 9h7c5 0 3 14 8 14h3' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='25' cy='23' r='4' fill='%23ff6b6b'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="flowdown.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Flowdown</h1>
-    <p>Find the broken privacy promise in a software supply chain.</p>
-    <p class="notice">All four companies are fictional. Flowdown compares what companies say, not what they do. It is not legal advice.</p>
+  <a class="skip" href="#results">Skip to the results</a>
+  <header class="band top">
+    <a class="wordmark" href="#top">Flowdown</a>
+    <nav aria-label="Page">
+      <a href="#results">Results</a>
+      <a href="#assistant">Ask live</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/agdanish/agentic-web">GitHub</a>
+    </nav>
+  </header>
 
-    <section aria-labelledby="chain-heading">
-      <h2 id="chain-heading">The chain</h2>
-      <ul id="companies">
-        <li><a href="http://localhost:8080/">Pebble HR</a>: HR software. Its promises are the ones checked.</li>
-        <li><a href="http://localhost:8081/">Larkpost Email</a>: sends Pebble HR's email.</li>
-        <li><a href="http://localhost:8082/">Cellarstone Backup</a>: backs up Larkpost Email.</li>
-        <li><a href="http://localhost:8083/">Ridgeline Hosting</a>: hosts Pebble HR's enterprise customers.</li>
-      </ul>
+  <main id="top">
+    <section class="band hero">
+      <div>
+        <h1>Find the broken privacy promise in a software supply chain</h1>
+        <p>Pebble HR promises never to train AI on your data. Its supplier says the same. Its supplier's supplier does not. Each company looks fine alone, so Flowdown compares the whole chain.</p>
+      </div>
       <form id="check-form">
-        <label>Plan
-          <select name="plan">
-            <option value="standard">Standard</option>
-            <option value="enterprise">Enterprise</option>
-          </select>
-        </label>
-        <fieldset>
-          <legend>Your data</legend>
+        <fieldset class="segments">
+          <legend>Your Pebble HR plan</legend>
+          <label><input type="radio" name="plan" value="standard" checked><span>Standard</span></label>
+          <label><input type="radio" name="plan" value="enterprise"><span>Enterprise</span></label>
+        </fieldset>
+        <fieldset class="ticks">
+          <legend>Your data in it</legend>
           <label><input type="checkbox" name="dataType" value="name" checked> Names</label>
           <label><input type="checkbox" name="dataType" value="email" checked> Emails</label>
           <label><input type="checkbox" name="dataType" value="salary" checked> Salaries</label>
         </fieldset>
-        <button>Check the saved demo files</button>
         <p id="form-error" role="alert"></p>
+        <p class="fiction">All four companies are fictional. This is not legal advice.</p>
       </form>
     </section>
 
-    <section id="results" aria-labelledby="results-heading" hidden>
-      <h2 id="results-heading">Results</h2>
-      <p id="result-summary" role="status"></p>
-      <button id="download" type="button">Download this report</button>
+    <section id="results" class="band" aria-labelledby="result-summary">
+      <div class="heading-row">
+        <div>
+          <h2 id="result-summary" role="status">Checking the chain…</h2>
+          <p id="result-origin"></p>
+        </div>
+        <button id="download" type="button" class="quiet">Download this report</button>
+      </div>
       <ul id="result-warnings"></ul>
-      <h3>Supplier map</h3>
-      <div id="result-map" class="table-scroll"></div>
+      <div id="chain"></div>
+      <div id="evidence" aria-live="polite"></div>
+
       <h3>What to do next</h3>
-      <p>Either change settles its row. These are suggestions to discuss, not legal advice.</p>
+      <p class="lead">Either change settles its row. These are suggestions to discuss, not legal advice.</p>
       <ul id="result-repairs"></ul>
-      <h3>Every promise</h3>
-      <div class="table-scroll">
+
+      <details id="all-results">
+        <summary>Every result, with its sources</summary>
         <table>
           <thead><tr><th>Supplier</th><th>Promise</th><th>Verdict</th><th>Pebble HR says</th><th>Supplier says</th><th>Why</th></tr></thead>
           <tbody id="result-rows"></tbody>
         </table>
-      </div>
+      </details>
     </section>
 
-    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Check the chain live</h2>
-      <p>The assistant asks each company's own agent for its promises, after you agree, and then this page's code compares them.</p>
-      <p class="assistant-note">Your messages, the companies' answers and the results go to the LLM provider you choose in the settings below, on your key.</p>
+    <section id="assistant" class="band assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the companies live</h2>
+      <div class="live-intro">
+        <div>
+          <p>The results start from saved copies of the demo files. Here, the assistant asks each company's own agent instead. You agree to each one first, then the results above change to what the agents sent.</p>
+          <p class="assistant-note">Your messages, the companies' answers and the results go to the AI provider you choose in the settings below, on your key. No key goes to the companies.</p>
+          <button id="ask-live" type="button">Write the question for me</button>
+          <p id="live-done" hidden><a href="#results">The live results are in. See them on the map.</a></p>
+        </div>
+        <ul id="companies">
+          <li><a href="http://localhost:8080/">Pebble HR</a> <span>makes the promises</span></li>
+          <li><a href="http://localhost:8081/">Larkpost Email</a> <span>sends Pebble HR's email</span></li>
+          <li><a href="http://localhost:8082/">Cellarstone Backup</a> <span>backs up Larkpost Email</span></li>
+          <li><a href="http://localhost:8083/">Ridgeline Hosting</a> <span>hosts Pebble HR's enterprise customers</span></li>
+        </ul>
+      </div>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
@@ -74,6 +97,34 @@
         <div data-ns-slot="settings"></div>
       </div>
     </section>
+
+    <section id="how" class="band how" aria-labelledby="how-heading">
+      <h2 id="how-heading">Plain code decides every verdict. The AI only asks and explains.</h2>
+      <div class="columns">
+        <div>
+          <h3>Companies publish</h3>
+          <p>Each one puts a <code>promises.json</code> file on its site: four promises, a source for each, and the suppliers it uses.</p>
+        </div>
+        <div>
+          <h3>Agents hand it over</h3>
+          <p>Each company's agent sends that exact file to this page. No model retypes a value.</p>
+        </div>
+        <div>
+          <h3>Code compares</h3>
+          <p>The same files always give the same verdicts. Missing information is never counted as broken.</p>
+        </div>
+      </div>
+      <dl>
+        <div><dt><span class="verdict broken">Broken</span></dt><dd>The published terms conflict.</dd></div>
+        <div><dt><span class="verdict not_stated">Not stated</span></dt><dd>There is not enough information to decide.</dd></div>
+        <div><dt><span class="verdict kept">Kept</span></dt><dd>The supplier's terms fit the promise.</dd></div>
+        <div><dt><span class="verdict out_of_scope">Out of scope</span></dt><dd>The supplier does not handle your data or plan.</dd></div>
+      </dl>
+      <p>Flowdown checks what companies say, not what they do. Use the results as questions to ask a vendor.</p>
+    </section>
   </main>
+  <footer class="band foot">
+    <p>Flowdown, built for the Cognizant Open Agentic Web Challenge. <a href="https://github.com/agdanish/agentic-web">Source code on GitHub</a></p>
+  </footer>
 </body>
 </html>

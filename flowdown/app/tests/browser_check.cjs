@@ -47,6 +47,8 @@ async function startModel() {
   return server;
 }
 
+const summaryOf = async (page) => `${await page.locator("#result-summary").textContent()}. ${await page.locator("#result-origin").textContent()}`;
+
 async function liveCheck(browser, model, declined) {
   const page = await (await browser.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
   const contacted = new Set();
@@ -57,7 +59,8 @@ async function liveCheck(browser, model, declined) {
   await page.locator("#ns-router").fill(model);
   await page.locator("#ns-model").fill("scripted");
   await page.getByRole("button", { name: "Save and start" }).click();
-  await page.locator("#ns-input").fill("Check Pebble HR for a customer on the standard plan.");
+  await page.getByRole("button", { name: "Write the question for me" }).click();
+  assert.equal(await page.locator("#ns-input").inputValue(), "Check Pebble HR for a customer on the standard plan, with this data: name, email, salary.");
   await page.getByRole("button", { name: "Send" }).click();
   for (let index = 0; index < PARTNERS.length; index += 1) {
     const card = page.locator(".ns-consent:has(.ns-consent-actions)").last();
@@ -67,9 +70,9 @@ async function liveCheck(browser, model, declined) {
     await card.getByRole("button", { name: decline ? "Decline" : "Allow", exact: !decline }).click();
     await page.waitForTimeout(100);
   }
-  await page.locator("#results").waitFor({ timeout: 30000 });
+  await page.locator("#live-done").waitFor({ timeout: 30000 });
   const rows = await page.locator("#result-rows tr").evaluateAll((all) => all.map((row) => [...row.cells].slice(0, 3).map((cell) => cell.textContent).join(" | ")));
-  return { page, rows, summary: await page.locator("#result-summary").textContent() };
+  return { page, rows, summary: await summaryOf(page) };
 }
 
 (async () => {
@@ -86,20 +89,25 @@ async function liveCheck(browser, model, declined) {
     console.log(`All four agree:\n  ${all.summary}\n  ${all.rows.join("\n  ")}`);
     assert.equal(all.rows.length, 12);
     assert.deepEqual(all.rows.slice(0, 2), [
-      "Cellarstone Backup | Retention | broken",
-      "Cellarstone Backup | AI training | broken",
+      "Cellarstone Backup | Retention | Broken",
+      "Cellarstone Backup | AI training | Broken",
     ]);
     assert.match(all.summary, /^2 broken promises .*Live: sent by the agents of Pebble HR, Larkpost Email, Cellarstone Backup, Ridgeline Hosting\.$/);
 
     console.log(`Backup company declined:\n  ${partial.summary}`);
-    assert.match(partial.summary, /^0 broken promises .*Not received: Cellarstone Backup\.$/);
-    assert.equal(partial.rows.filter((row) => row.endsWith("not_stated")).length, 5);
+    assert.match(partial.summary, /^No broken promises .*Not received: Cellarstone Backup\.$/);
+    assert.equal(partial.rows.filter((row) => row.endsWith("Not stated")).length, 5);
 
     await saved.goto(APP);
-    await saved.getByRole("button", { name: "Check the saved demo files" }).click();
-    assert.match(await saved.locator("#result-summary").textContent(), /^2 broken promises .*No agent was asked\.$/);
+    assert.match(await summaryOf(saved), /^2 broken promises on the standard plan.*No agent was asked\.$/);
+    assert.match(await saved.locator("#evidence").textContent(), /We never use customer data to train AI.*We use stored content to train/);
+    await saved.locator("#chain button.promise").first().click();
+    assert.match(await saved.locator("#evidence").textContent(), /Larkpost Email does not state this/);
+    await saved.getByText("Enterprise", { exact: true }).click();
+    assert.match(await summaryOf(saved), /on the enterprise plan/);
+    await saved.getByText("Standard", { exact: true }).click();
     assert.equal(await saved.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "the page scrolls sideways on a phone");
-    assert.equal(await all.page.locator("#result-map rect").count(), 4);
+    assert.equal(await all.page.locator("#chain .company").count(), 4);
     assert.equal(await all.page.locator("#result-repairs li").count(), 3);
 
     const [download] = await Promise.all([all.page.waitForEvent("download"), all.page.locator("#download").click()]);
@@ -110,7 +118,14 @@ async function liveCheck(browser, model, declined) {
     assert.equal(await report.locator("svg rect").count(), 4);
     assert.equal(await report.locator("script, button, details:not([open])").count(), 0);
     assert.match(await report.locator("body").textContent(), /not legal advice/);
+    // Changing the form after a live check uses the agents' files again.
+    await all.page.getByText("Enterprise", { exact: true }).click();
+    assert.match(await summaryOf(all.page), /enterprise plan.*Live: sent by/);
+    await all.page.getByText("Standard", { exact: true }).click();
     if (folder) {
+      const top = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await top.goto(APP);
+      await top.screenshot({ path: `${folder}/top.png`, fullPage: true });
       await report.screenshot({ path: `${folder}/report.png`, fullPage: true });
       await saved.screenshot({ path: `${folder}/phone-full.png`, fullPage: true });
       await all.page.screenshot({ path: `${folder}/live.png`, fullPage: true });

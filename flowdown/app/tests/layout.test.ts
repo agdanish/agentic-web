@@ -11,7 +11,7 @@ it("puts each company one column after the one that uses it, with its most serio
   expect(email!.x).toBe(hosting!.x);
   expect(email!.y).not.toBe(hosting!.y);
   expect(email!.x).toBeLessThan(backup!.x);
-  expect([hr, email, backup, hosting].map((box) => box!.status)).toEqual(["makes the promises", "1 not_stated", "2 broken", "4 out_of_scope"]);
+  expect([hr, email, backup, hosting].map((box) => box!.status)).toEqual(["makes the promises", "1 not stated", "2 broken", "4 out of scope"]);
 });
 
 it("places every company once in a loop", () => {
