@@ -19,11 +19,12 @@ Phase 1, done:
 - Four fictional demo companies
 - One minimal agentic website
 
-Phase 2, in progress:
+Phase 2, done:
 
 - Live agent-to-agent checks: all four companies have their own agent, and Flowdown asks each one
+- A supplier map, repair suggestions and a downloadable report
 
-Planned: supplier map, repair suggestions and a downloadable report.
+Next: public hosting, and tests with a real model.
 
 ## What it checks
 

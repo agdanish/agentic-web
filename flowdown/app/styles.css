@@ -8,6 +8,10 @@ a { color: #2f4f8f; }
 #check-form button, #check-form select { font: inherit; padding: 6px 12px; }
 #check-form button { background: #2f4f8f; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
 #form-error { width: 100%; margin: 0; color: #a32020; }
+#download { font: inherit; padding: 6px 12px; background: #fff; color: #2f4f8f; border: 1px solid #2f4f8f; border-radius: 6px; cursor: pointer; }
+#result-repairs { list-style: none; padding: 0; }
+#result-repairs li { padding: 12px 0; border-bottom: 1px solid #d5d9e2; }
+#result-repairs p { margin: 6px 0; }
 .table-scroll { overflow-x: auto; }
 table { border-collapse: collapse; min-width: 860px; font-size: 15px; }
 th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #d5d9e2; }

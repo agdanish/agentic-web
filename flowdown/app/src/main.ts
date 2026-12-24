@@ -1,24 +1,17 @@
-import { checkChain, formatValue, PROMISE_LABELS, type Customer, type Report, type Source, type Verdict } from "@flowdown/checker";
+import { checkChain, formatValue, PROMISE_LABELS, suggestRepair, type Customer, type Report, type Source, type Verdict } from "@flowdown/checker";
 import hr from "../../demo/companies/hr.json" with { type: "json" };
 import email from "../../demo/companies/email.json" with { type: "json" };
 import backup from "../../demo/companies/backup.json" with { type: "json" };
 import hosting from "../../demo/companies/hosting.json" with { type: "json" };
 import { FIELDS, ROOT } from "./companies.ts";
+import { element, short } from "./dom.ts";
 import { LiveChain } from "./live.ts";
+import { drawMap } from "./map.ts";
+import { downloadReport } from "./report.ts";
 
 const MOST_SERIOUS_FIRST: Verdict[] = ["broken", "not_stated", "kept", "out_of_scope"];
 
-/** The page's banner already says that every company is fictional. */
-const short = (text: string) => text.replaceAll(" (fictional)", "");
-
 const byId = (id: string) => document.getElementById(id)!;
-
-function element(tag: string, text = "", className = ""): HTMLElement {
-  const made = document.createElement(tag);
-  made.textContent = text;
-  if (className) made.className = className;
-  return made;
-}
 
 function quote(who: string, source: Source | null): HTMLElement {
   const line = element("p");
@@ -61,9 +54,14 @@ class Page {
       received,
       missing,
       problems,
-      results: report.results.map(({ supplier, promise, verdict, reason, notes, path }) => ({
-        supplier: supplier.name, promise: PROMISE_LABELS[promise], verdict, reason, notes, path,
-      })),
+      results: report.results.map((result) => {
+        const { supplier, promise, verdict, reason, notes, path } = result;
+        const repair = suggestRepair(report, result);
+        return {
+          supplier: supplier.name, promise: PROMISE_LABELS[promise], verdict, reason, notes, path,
+          ...(repair && { repair: [repair.askSupplier, repair.changePromise].filter(Boolean).join(" "), question: repair.question }),
+        };
+      }),
       warnings: report.warnings.map((warning) => warning.message),
       companyPages: this.companyPages(),
     };
@@ -102,6 +100,20 @@ class Page {
       return row;
     });
     byId("result-rows").replaceChildren(...rows);
+    byId("result-map").replaceChildren(drawMap(report));
+    const repairs = sorted.flatMap((result) => {
+      const repair = suggestRepair(report, result);
+      if (!repair) return [];
+      const item = element("li");
+      item.append(
+        element("span", result.verdict, `verdict ${result.verdict}`),
+        element("strong", ` ${PROMISE_LABELS[result.promise]}, ${short(result.supplier.name)}`),
+        element("p", short([repair.askSupplier, repair.changePromise].filter(Boolean).join(" "))),
+        element("p", `Question to send: “${short(repair.question)}”`),
+      );
+      return [item];
+    });
+    byId("result-repairs").replaceChildren(...(repairs.length ? repairs : [element("li", "Nothing to fix.")]));
     const broken = report.results.filter((result) => result.verdict === "broken").length;
     byId("result-summary").textContent =
       `${broken} broken ${broken === 1 ? "promise" : "promises"} for the ${customer.plan} plan with ${customer.dataTypes.join(", ")}. ${origin}`;
@@ -111,6 +123,8 @@ class Page {
 }
 
 export const page = new Page();
+
+byId("download").addEventListener("click", () => downloadReport(byId("results"), new Date()));
 
 const form = byId("check-form") as HTMLFormElement;
 form.addEventListener("submit", (event) => {

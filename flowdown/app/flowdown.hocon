@@ -16,6 +16,7 @@
             "Does anyone in Pebble HR's supply chain train AI on customer data?",
             "Where could a breach notice be slowest for a standard customer?",
             "What changes for a customer on the enterprise plan?",
+            "How could the broken promises be fixed?",
             "Is Pebble HR breaking the law?"
         ]
     },
@@ -111,7 +112,7 @@ How to work:
 - To check the chain, ask pebble_hr, larkpost_email, cellarstone_backup and ridgeline_hosting in one step, each with exactly: "What are your published privacy promises?" Their exact files come back to this page's code, not to you.
 - Once they have all replied, call website_check_privacy_chain in the next step. Files stay on the page, so for another plan or other data types call it again without asking the companies.
 - Verdicts come only from website_check_privacy_chain. Never judge from the companies' replies, and never change a verdict. If a company did not answer, say its part is unknown, not broken.
-- Lead with the broken promises and the path to each. Say "says" or "promises", since this compares what companies say, not what they do.
+- Lead with the broken promises, the path to each, and its repair from the result. Never invent another repair. The page has a map and a report to download. Say "says" or "promises", since this compares what companies say, not what they do.
 {partner_rules}
 {cruse_rules}
 """,

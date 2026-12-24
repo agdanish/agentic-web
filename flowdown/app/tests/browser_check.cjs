@@ -3,6 +3,7 @@
 // needs no key. It needs Playwright, which this project does not install.
 //   node app/tests/browser_check.cjs [folder for screenshots]
 const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
 const http = require("node:http");
 const { chromium } = require("playwright");
 
@@ -98,7 +99,20 @@ async function liveCheck(browser, model, declined) {
     await saved.getByRole("button", { name: "Check the saved demo files" }).click();
     assert.match(await saved.locator("#result-summary").textContent(), /^2 broken promises .*No agent was asked\.$/);
     assert.equal(await saved.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "the page scrolls sideways on a phone");
+    assert.equal(await all.page.locator("#result-map rect").count(), 4);
+    assert.equal(await all.page.locator("#result-repairs li").count(), 3);
+
+    const [download] = await Promise.all([all.page.waitForEvent("download"), all.page.locator("#download").click()]);
+    const file = await download.path();
+    const report = await browser.newPage();
+    await report.setContent(readFileSync(file, "utf8"));
+    assert.equal(await report.locator("#result-rows tr").count(), 12);
+    assert.equal(await report.locator("svg rect").count(), 4);
+    assert.equal(await report.locator("script, button, details:not([open])").count(), 0);
+    assert.match(await report.locator("body").textContent(), /not legal advice/);
     if (folder) {
+      await report.screenshot({ path: `${folder}/report.png`, fullPage: true });
+      await saved.screenshot({ path: `${folder}/phone-full.png`, fullPage: true });
       await all.page.screenshot({ path: `${folder}/live.png`, fullPage: true });
       await saved.screenshot({ path: `${folder}/phone.png` });
     }

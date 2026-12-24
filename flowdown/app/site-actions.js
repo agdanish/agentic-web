@@ -14,7 +14,7 @@ export class SiteActions {
   static registerActions(actions) {
     actions.register({
       name: "check_privacy_chain",
-      description: "Compare Pebble HR's privacy promises with those of every supplier in its chain, and show the results on the page. It uses the exact promises files the companies' agents sent to this page, which you cannot see. Call it in a step after the companies have replied, never in the same step. The files stay until the page is reloaded. Returns a verdict per promise per supplier (kept, broken, not_stated or out_of_scope) with a reason and path, which companies' files are missing, and the companies' page links.",
+      description: "Compare Pebble HR's privacy promises with those of every supplier in its chain, and show the results on the page. It uses the exact promises files the companies' agents sent to this page, which you cannot see. Call it in a step after the companies have replied, never in the same step. The files stay until the page is reloaded. Returns a verdict per promise per supplier (kept, broken, not_stated or out_of_scope) with a reason, path and, where needed, a suggested repair and a question to send, which companies' files are missing, and the companies' page links.",
       effect: "write",
       inputSchema: {
         type: "object",

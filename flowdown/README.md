@@ -69,6 +69,12 @@ Scope is decided first, then missing data, then the comparison.
 
 **Several routes to one supplier.** Each supplier still gets one result per promise: the most serious one, in the order `broken`, `not_stated`, `kept`, `out_of_scope`. Loops are followed once and reported. After 10,000 routes the search stops with a warning, and nothing is then called `kept` or `out_of_scope`.
 
+## Repair suggestions
+
+`suggestRepair(report, result)` is pure code too. For a `broken` result it gives two ways out: what to ask the supplier for, and what the company would have to promise instead. Tests apply each suggested value and check that the result becomes `kept`. For a `not_stated` result it says who has to publish what. Both come with a question the customer can send.
+
+Each suggestion settles its own row. Another supplier can still break the same promise.
+
 ## Live checks between agents
 
 The Flowdown site in `app` works like this:
@@ -77,6 +83,8 @@ The Flowdown site in `app` works like this:
 2. The assistant asks each company's own agent for its promises. The visitor agrees to each one on a card first.
 3. Each company's agent reads its `promises.json`. The exact file goes to this page's code as private context (`sly_data`), so no model retypes it.
 4. The page's own code runs the checker and shows the results. The assistant only explains them.
+
+The page then shows a map of the chain, what to do next and every verdict. **Download this report** saves all of it as one HTML file that works offline and prints.
 
 A company that is declined or does not answer is reported as missing, and its promises are `not_stated`. Without a key, the page can still check the saved copies of the demo files.
 
