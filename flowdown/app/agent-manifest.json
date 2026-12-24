@@ -15,6 +15,8 @@
         "Where could a breach notice be slowest for a standard customer?",
         "What changes for a customer on the enterprise plan?",
         "How could the broken promises be fixed?",
+        "Write the message to the supplier about AI training.",
+        "What could Pebble HR honestly promise?",
         "Is Pebble HR breaking the law?"
       ]
     }
@@ -76,7 +78,10 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "check_privacy_chain"
+      "check_privacy_chain",
+      "prepare_company_check",
+      "get_fixes",
+      "check_promises_files"
     ]
   }
 }

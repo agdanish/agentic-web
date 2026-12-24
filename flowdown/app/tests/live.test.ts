@@ -57,7 +57,7 @@ describe("published sites", () => {
     { folder: "site", key: "hr", network: "pebble_hr" },
     { folder: "suppliers/email", key: "email", network: "larkpost_email" },
     { folder: "suppliers/backup", key: "backup", network: "cellarstone_backup" },
-    { folder: "suppliers/hosting", key: "hosting", network: "ridgeline_hosting" },
+    { folder: "suppliers/hosting", key: "hosting", network: "tidewell_hosting" },
   ];
   const front = json("app/flowdown.network.json").tools[0];
 
@@ -86,11 +86,14 @@ describe("published sites", () => {
     for (const folder of ["app", ...SITES.map((site) => site.folder)]) expect(list(folder)).toEqual(list("site"));
   });
 
-  it("app/flowdown.js is built from the current source (npm run build:app)", () => {
-    const built = buildSync({
-      entryPoints: [new URL("../src/main.ts", import.meta.url).pathname],
-      bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", write: false,
-    }).outputFiles[0]!.text;
-    expect(built === read("app/flowdown.js")).toBe(true);
+  it("the built scripts are up to date (npm run build:app)", () => {
+    const entries = { "flowdown.js": "main", "publish.js": "publish", "bridge/checker.js": "checker" };
+    for (const [file, source] of Object.entries(entries)) {
+      const built = buildSync({
+        entryPoints: [new URL(`../src/${source}.ts`, import.meta.url).pathname],
+        bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", write: false,
+      }).outputFiles[0]!.text;
+      expect(built === read(`app/${file}`), file).toBe(true);
+    }
   });
 });

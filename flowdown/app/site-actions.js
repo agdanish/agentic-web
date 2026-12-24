@@ -1,13 +1,14 @@
-// Registers the page's check with the agent runtime. agent-manifest.json loads this
-// module, and the model sees the action as website_check_privacy_chain.
-import { page } from "./flowdown.js";
+// Registers the page's operations with the agent runtime. agent-manifest.json loads this
+// module, and the model sees them as website_<name>.
+import { checkFiles, page } from "./flowdown.js";
+import { checkFilesDefinition } from "./bridge/check-definition.js";
 
 /**
- * Describes the page's one operation as an action the agent can call.
+ * Describes the page's operations as actions the agents can call.
  */
 export class SiteActions {
   /**
-   * Register the action with the runtime.
+   * Register the actions with the runtime.
    *
    * :param actions: The runtime registry facade with a register(definition) method.
    */
@@ -43,6 +44,37 @@ export class SiteActions {
       },
       execute: SiteActions.check,
     });
+    actions.register({
+      name: "prepare_company_check",
+      description: "Put another company's web address in the page's box, ready to check. Reads no site: the visitor presses the button and agrees to each step themselves. Returns {ok: false, reason} for an address that cannot be used.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["address"],
+        properties: {
+          address: {
+            type: "string",
+            minLength: 4,
+            maxLength: 200,
+            description: "The company's web address, such as https://company.com.",
+          },
+        },
+      },
+      execute: SiteActions.prepare,
+    });
+    actions.register({
+      name: "get_fixes",
+      description: "Read what to ask each supplier, and which promises the company can honestly make, for the results on the page now. Gives both sides' exact words, whom to ask through, and the wording for each promise the company can keep on every plan. Changes nothing.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {},
+      },
+      execute: SiteActions.fixes,
+    });
+    actions.register({ ...checkFilesDefinition, execute: checkFiles });
   }
 
   /**
@@ -54,6 +86,25 @@ export class SiteActions {
    */
   static check(args, context) {
     return page.checkLive(args, context?.slyData || {});
+  }
+
+  /**
+   * Fill in the address box.
+   *
+   * :param args: The validated address.
+   * :return: What the visitor does next, or {ok: false, reason}.
+   */
+  static prepare(args) {
+    return page.prepareAddress(args.address);
+  }
+
+  /**
+   * Read the repairs and the promises the company can keep.
+   *
+   * :return: The page's facts for a message or a new promise.
+   */
+  static fixes() {
+    return page.fixes();
   }
 }
 

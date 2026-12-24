@@ -1,5 +1,5 @@
 import { PROMISE_LABELS, type Report, type Result } from "@flowdown/checker";
-import { companyAt } from "./companies.ts";
+import { nameIn } from "./companies.ts";
 import { element, verdictTag } from "./dom.ts";
 import { columnsOf, worst } from "./layout.ts";
 import { plainValue } from "./words.ts";
@@ -27,14 +27,15 @@ export class ChainView {
     new ResizeObserver(() => this.drawLines()).observe(place);
   }
 
-  show(report: Report): void {
+  /** Draw the report. roles says what each supplier does, by site. */
+  show(report: Report, roles: ReadonlyMap<string, string>): void {
     this.report = report;
     this.chosen = null;
     this.cards.clear();
     this.buttons.clear();
     const columns = columnsOf(report).map((sites) => {
       const column = element("div", "", "column");
-      column.append(...sites.map((site) => this.card(report, site)));
+      column.append(...sites.map((site) => this.card(report, site, roles.get(site) ?? "")));
       return column;
     });
     this.place.replaceChildren(this.lines, ...columns);
@@ -48,13 +49,12 @@ export class ChainView {
     this.onChoose(result);
   }
 
-  private card(report: Report, site: string): HTMLElement {
-    const { name, role } = companyAt(site);
+  private card(report: Report, site: string, role: string): HTMLElement {
     const results = report.results.filter((result) => result.supplier.site === site);
     const links = report.links.filter((link) => link.to === site);
     const card = element("article", "", "company");
     const header = element("header");
-    header.append(element("h3", name), element("p", role));
+    header.append(element("h3", nameIn(report, site)), element("p", site === report.root ? "The company being checked" : role));
     card.append(header);
 
     if (site === report.root) {
@@ -68,7 +68,7 @@ export class ChainView {
         card.append(row);
       }
     } else {
-      header.append(element("p", `Used by ${links.map((link) => companyAt(link.from).name).join(" and ")}`, "used-by"));
+      header.append(element("p", `Used by ${links.map((link) => nameIn(report, link.from)).join(" and ")}`, "used-by"));
       card.classList.toggle("has-broken", worst(results) === "broken");
       card.classList.toggle("unused", !links.some((link) => link.inScope));
       for (const result of results) {

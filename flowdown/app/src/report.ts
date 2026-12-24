@@ -1,5 +1,5 @@
 import type { Report } from "@flowdown/checker";
-import { element } from "./dom.ts";
+import { element, save, short } from "./dom.ts";
 import { drawMap } from "./map.ts";
 
 const STYLE = `
@@ -32,11 +32,14 @@ export function buildReport(report: Report, results: HTMLElement, made: Date): s
   copy.querySelector("#chain")!.replaceWith(drawMap(report));
   // It shows one chosen result, and the table has them all.
   copy.querySelector("#evidence")!.remove();
+  if (copy.querySelector<HTMLElement>("#what-if")!.hidden) copy.querySelector("#what-if")!.remove();
   copy.querySelectorAll("button").forEach((button) => button.remove());
   copy.querySelectorAll("details").forEach((details) => { details.open = true; });
+  const names = new Set([report.rootName, ...report.results.map((result) => result.supplier.name)]);
+  const fictional = [...names].filter((name) => name.includes("(fictional)"));
   doc.body.append(
     element("h1", "Flowdown report"),
-    element("p", `Made on ${made.toISOString().slice(0, 10)}. All companies in this demo are fictional.`),
+    element("p", `Made on ${made.toISOString().slice(0, 10)}.${fictional.length ? ` These companies are fictional: ${fictional.map(short).join(", ")}.` : ""}`),
     element("p", "This compares what companies say, not what they do. It is not legal advice. Use it as questions to ask a vendor."),
     copy,
   );
@@ -44,9 +47,5 @@ export function buildReport(report: Report, results: HTMLElement, made: Date): s
 }
 
 export function downloadReport(report: Report, results: HTMLElement, made: Date): void {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([buildReport(report, results, made)], { type: "text/html" }));
-  link.download = `flowdown-report-${made.toISOString().slice(0, 10)}.html`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  save(`flowdown-report-${made.toISOString().slice(0, 10)}.html`, "text/html", buildReport(report, results, made));
 }

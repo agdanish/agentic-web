@@ -1,60 +1,91 @@
-import { checkChain, PROMISE_LABELS, suggestRepair, type Customer, type Report, type Result, type Source } from "@flowdown/checker";
+import {
+  checkChain, keepablePromises, plansAndData, PROMISE_LABELS, siteKey, suggestRepair, withChanges,
+  type Change, type Customer, type Report, type Result, type Source,
+} from "@flowdown/checker";
+import { validatePromises, type PromisesFile } from "@flowdown/schema";
 import hr from "../../demo/companies/hr.json" with { type: "json" };
 import email from "../../demo/companies/email.json" with { type: "json" };
 import backup from "../../demo/companies/backup.json" with { type: "json" };
 import hosting from "../../demo/companies/hosting.json" with { type: "json" };
+export { checkFiles } from "./checker.ts";
 import { ChainView } from "./chain.ts";
-import { companyAt, FIELDS, ROOT } from "./companies.ts";
-import { element, short, verdictTag } from "./dom.ts";
+import { COMPANIES, FIELDS, nameIn, ROOT } from "./companies.ts";
+import { copyButton, element, save, short, verdictTag } from "./dom.ts";
+import { followChain, readAddress, readFile, type AddressBook, type Hop } from "./follow.ts";
 import { MOST_SERIOUS_FIRST } from "./layout.ts";
-import { LiveChain, type LiveCheck } from "./live.ts";
+import { LiveChain } from "./live.ts";
 import { downloadReport } from "./report.ts";
-import { plainValue } from "./words.ts";
+import { DRAFT_KEY, plainValue, sentenceFor } from "./words.ts";
 
 const byId = (id: string) => document.getElementById(id)!;
 const form = byId("check-form") as HTMLFormElement;
 
-const pathInWords = (result: Result) => result.path.map((site) => companyAt(site).name).join(" → ");
-
-/** The companies' own pages, by name. The addresses are in index.html, so hosting changes them in one place. */
+/** The demo companies' own pages, by name. The addresses are in index.html, so hosting changes them in one place. */
 function companyPages(): Record<string, string> {
   const links = document.querySelectorAll<HTMLAnchorElement>("#companies a");
   return Object.fromEntries([...links].map((link) => [link.textContent!, link.href]));
 }
 
-/** Where a quote comes from. The cited .example address is fictional, so the link goes to the page that shows the quote. */
-function citation(site: string, source: Source): HTMLElement {
-  const { name } = companyAt(site);
-  const line = element("span", `${name}, `);
-  const page = companyPages()[name];
-  if (page) {
-    const link = element("a", "on its privacy page") as HTMLAnchorElement;
-    link.href = new URL("#privacy", page).href;
-    line.append(link, ". ");
-  }
-  line.append(`Cited as ${source.url}`);
-  return line;
+const pages = companyPages();
+const BOOK: AddressBook = new Map(COMPANIES.map(({ site, name }) => [site, pages[name] ?? site]));
+
+/** A cited address, or the page that really shows it for a demo company. */
+function openable(url: string): string {
+  const cited = new URL(url);
+  const page = BOOK.get(cited.origin);
+  return page ? new URL(cited.pathname.slice(1) + cited.search + cited.hash, page).href : url;
 }
 
-function sourceLine(site: string, source: Source | null): HTMLElement {
-  const line = element("p");
-  if (source) line.append(`“${source.quote}” `, citation(site, source));
-  else line.textContent = `${companyAt(site).name}: no source.`;
-  return line;
+/** The files being checked and where they came from. */
+interface Chain {
+  root: string;
+  files: readonly unknown[];
+  origin: string;
 }
 
-/** The page. Its form and the assistant's action both end in show(). Company text is only ever added as text, never as HTML. */
+const SAVED: Chain = { root: ROOT.site, files: [hr, email, backup, hosting], origin: "From saved copies of the demo files. No company was contacted." };
+
+/** The page. Its forms and the assistant's actions all end in show(). Company text is only ever added as text, never as HTML. */
 class Page {
   readonly fields = FIELDS;
   private readonly live = new LiveChain();
-  private readonly chain = new ChainView(byId("chain"), (result) => this.showEvidence(result));
-  private report: Report | null = null;
+  private readonly view = new ChainView(byId("chain"), (result) => this.showEvidence(result));
+  private chain: Chain = SAVED;
+  private customer: Customer = { plan: "standard", dataTypes: ["name", "email", "salary"] };
+  /** Changes the visitor is trying out. They are never sent anywhere. */
+  private changes: Change[] = [];
+  private report!: Report;
 
-  /** Check again for the customer in the form: with the files the agents sent if there are any, or else the saved copies. */
+  /** Check the same files for another customer. */
   check(customer: Customer): void {
-    const live = this.live.check(customer);
-    if (live) this.showLive(live, customer);
-    else this.show(checkChain({ root: ROOT.site, files: [hr, email, backup, hosting], customer }), customer, "From saved copies of the demo files. No agent was asked.");
+    this.customer = customer;
+    this.show();
+  }
+
+  /** Start on another chain. The customer has every data type, and the company's first plan unless one is given. */
+  open(chain: Chain, customer?: Customer): void {
+    this.chain = chain;
+    this.changes = [];
+    const { plans, dataTypes } = this.choices();
+    this.customer = customer ?? { plan: plans[0]!, dataTypes };
+    this.drawForm(plans, dataTypes);
+    this.show();
+  }
+
+  /** Follow the chain below these files, asking before each step, then check it. */
+  async follow(start: PromisesFile[], say: (text: string) => void): Promise<void> {
+    const { files, notRead } = await followChain(start, askToRead, (site) => {
+      say("Reading the suppliers' files…");
+      return readFile(site, BOOK);
+    });
+    const missed = notRead.map(({ site, reason }) => `${COMPANIES.find((company) => company.site === site)?.name ?? site} (${reason})`);
+    this.open({
+      root: siteKey(start[0]!.site),
+      files,
+      origin: `Read live from ${files.length} ${files.length === 1 ? "file" : "files"}, without AI.${missed.length ? ` Not read: ${missed.join(", ")}.` : ""}`,
+    });
+    say(missed.length ? "Checked, with some files missing. The results below say which." : "Checked. The results are below.");
+    byId("results").scrollIntoView();
   }
 
   /** Check the files the companies' agents sent, show the result and return what the assistant needs to explain it. */
@@ -68,61 +99,206 @@ class Page {
         problems,
       };
     }
-    this.fillForm(customer);
-    this.showLive(checked, customer);
+    const { received, missing } = checked;
+    this.open({
+      root: ROOT.site,
+      files: this.live.received()!,
+      origin: `Live: sent by the agents of ${received.join(", ")}.${missing.length ? ` Not received: ${missing.join(", ")}.` : ""}`,
+    }, customer);
     byId("live-done").hidden = false;
-    const { report, received, missing } = checked;
     return {
       ok: true,
       customer,
       received,
       missing,
       problems,
-      results: report.results.map((result) => {
+      results: this.report.results.map((result) => {
         const { supplier, promise, verdict, reason, notes, path } = result;
-        const repair = suggestRepair(report, result);
+        const repair = suggestRepair(this.report, result);
         return {
           supplier: supplier.name, promise: PROMISE_LABELS[promise], verdict, reason, notes, path,
           ...(repair && { repair: [repair.askSupplier, repair.changePromise].filter(Boolean).join(" "), question: repair.question }),
         };
       }),
-      warnings: report.warnings.map((warning) => warning.message),
-      companyPages: companyPages(),
+      warnings: this.report.warnings.map((warning) => warning.message),
+      companyPages: pages,
     };
   }
 
-  download(): void {
-    if (this.report) downloadReport(this.report, byId("results"), new Date());
+  /** What to write to whom, for the results on the page now. */
+  fixes() {
+    const problems = this.report.results.flatMap((result) => {
+      const repair = suggestRepair(this.report, result);
+      if (!repair) return [];
+      const theirs = result.supplierSource;
+      return [{
+        supplier: nameIn(this.report, result.supplier.site),
+        askThrough: result.path.length > 2 ? nameIn(this.report, result.path.at(-2)!) : null,
+        promise: PROMISE_LABELS[result.promise],
+        verdict: result.verdict,
+        companySays: result.rootSource?.quote ?? "not stated",
+        supplierSays: theirs?.quote ?? "not stated",
+        supplierSource: theirs ? openable(theirs.url) : null,
+        request: short(repair.askSupplier),
+      }];
+    });
+    return {
+      ok: true,
+      company: nameIn(this.report, this.report.root),
+      customer: this.customer,
+      onlyTryingOut: this.changes.length > 0,
+      problems,
+      promisesTheCompanyCanKeep: this.keepable().map(({ promise, current, value, brokenBy, unknown }) => ({
+        promise: PROMISE_LABELS[promise], today: plainValue(current), canKeep: plainValue(value), wording: sentenceFor(promise, value),
+        brokenBy: brokenBy.map(short), notConfirmedBecauseOf: unknown.map(short),
+      })),
+    };
   }
 
-  /** Keep the form in step with what the assistant checked. */
-  private fillForm(customer: Customer): void {
-    for (const input of form.querySelectorAll("input")) {
-      input.checked = input.name === "plan" ? input.value === customer.plan : customer.dataTypes.includes(input.value);
+  /** Put an address in the box for the visitor. Reading sites needs their own click. */
+  prepareAddress(address: string) {
+    try {
+      readAddress(address, BOOK);
+    } catch (error) {
+      return { ok: false, reason: (error as Error).message };
     }
+    (byId("company-address") as HTMLInputElement).value = address;
+    return { ok: true, next: "The address is in the box at the top of the page. The visitor has to press \"Check its chain\" and agree before any site is read." };
   }
 
-  private showLive({ report, received, missing }: LiveCheck, customer: Customer): void {
-    this.show(report, customer, `Live: sent by the agents of ${received.join(", ")}.${missing.length ? ` Not received: ${missing.join(", ")}.` : ""}`);
+  download(): void {
+    downloadReport(this.report, byId("results"), new Date());
   }
 
-  private show(report: Report, customer: Customer, origin: string): void {
+  private files(): unknown[] {
+    return withChanges(this.chain.files, this.changes);
+  }
+
+  private keepable() {
+    return keepablePromises(this.chain.root, this.files());
+  }
+
+  private choices(): { plans: string[]; dataTypes: string[] } {
+    const root = this.chain.files.map(validatePromises).find((checked) => checked.ok && siteKey(checked.file.site) === this.chain.root);
+    const { plans, dataTypes } = root?.ok ? plansAndData(root.file) : { plans: [], dataTypes: [] };
+    // A company without suppliers names neither, and the checker needs both.
+    return { plans: plans.length ? plans : ["any"], dataTypes: dataTypes.length ? dataTypes : ["any"] };
+  }
+
+  private drawForm(plans: string[], dataTypes: string[]): void {
+    const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+    const option = (type: string, name: string, value: string, checked: boolean) => {
+      const label = element("label");
+      const input = element("input") as HTMLInputElement;
+      Object.assign(input, { type, name, value, checked, defaultChecked: checked });
+      label.append(input, element("span", capital(value)));
+      return label;
+    };
+    byId("plans").replaceChildren(...plans.map((plan) => option("radio", "plan", plan, plan === this.customer.plan)));
+    byId("data-types").replaceChildren(...dataTypes.map((type) => option("checkbox", "dataType", type, this.customer.dataTypes.includes(type))));
+    byId("form-error").textContent = "";
+  }
+
+  private tryOut(change: Change): void {
+    this.changes = [...this.changes.filter((other) => other.site !== change.site || other.promise !== change.promise), change];
+    this.show();
+    byId("results").scrollIntoView();
+  }
+
+  private show(): void {
+    const files = this.files();
+    const report = checkChain({ root: this.chain.root, files, customer: this.customer });
     this.report = report;
+    const { plan, dataTypes } = this.customer;
+    const company = nameIn(report, report.root);
     const sorted = [...report.results].sort((a, b) =>
       MOST_SERIOUS_FIRST.indexOf(a.verdict) - MOST_SERIOUS_FIRST.indexOf(b.verdict));
     const broken = sorted.filter((result) => result.verdict === "broken").length;
-    byId("result-summary").textContent = `${broken || "No"} broken ${broken === 1 ? "promise" : "promises"} on the ${customer.plan} plan`;
-    byId("result-origin").textContent = `Your data: ${customer.dataTypes.join(", ")}. ${origin}`;
-    byId("result-warnings").replaceChildren(...report.warnings.map((warning) => element("li", warning.message)));
-    byId("result-rows").replaceChildren(...sorted.map((result) => this.tableRow(result)));
-    const repairs = sorted.flatMap((result) => this.repairItem(report, result) ?? []);
-    byId("result-repairs").replaceChildren(...(repairs.length ? repairs : [element("li", "Nothing to fix.")]));
+    byId("result-summary").textContent = `${broken || "No"} broken ${broken === 1 ? "promise" : "promises"} on the ${plan} plan`;
+    byId("result-origin").textContent = `${company}. Your data: ${dataTypes.join(", ")}. ${this.chain.origin}`;
+    byId("plan-legend").textContent = `Your ${company} plan`;
+    byId("root-column").textContent = `${company} says`;
+    byId("result-warnings").replaceChildren(...report.warnings.filter((warning) => warning.code !== "file_missing").map((warning) => element("li", short(warning.message))));
 
-    this.chain.show(report);
+    byId("what-if").hidden = this.changes.length === 0;
+    byId("what-if-list").replaceChildren(...this.changes.map(({ site, promise, value }) =>
+      element("li", `${nameIn(report, site)}, ${PROMISE_LABELS[promise]}: ${plainValue(value)}`)));
+
+    byId("result-rows").replaceChildren(...sorted.map((result) => this.tableRow(result)));
+    const repairs = sorted.flatMap((result) => this.repairItem(result) ?? []);
+    byId("result-repairs").replaceChildren(...(repairs.length ? repairs : [element("li", "Nothing to fix.")]));
+    this.showKeepable(company);
+
+    const roles = new Map(files.map(validatePromises).flatMap((checked) => (checked.ok ? checked.file.suppliers.map((supplier) => [siteKey(supplier.site), supplier.purpose] as const) : [])));
+    this.view.show(report, roles);
     // AI training is the conflict the page opens with, so show that one first when it is there.
     const first = sorted.find((result) => result.verdict === "broken" && result.promise === "aiTraining") ?? sorted[0];
-    if (first) this.chain.choose(first);
-    else byId("evidence").replaceChildren();
+    if (first) this.view.choose(first);
+    else byId("evidence").replaceChildren(element("p", "This company lists no suppliers, so there is nothing to compare."));
+  }
+
+  private showKeepable(company: string): void {
+    const keepable = this.keepable();
+    byId("keep-title").textContent = `What ${company} can honestly promise`;
+    const unsaid = "Not stated today, so there is nothing to compare.";
+    byId("keep-list").replaceChildren(...keepable.map(({ promise, current, value, brokenBy, unknown }) => {
+      const item = element("li");
+      const change = brokenBy.length > 0;
+      const why = [
+        change ? `Today's promise, ${plainValue(current)}, is broken by ${brokenBy.map(short).join(" and ")}.` : current === "not_stated" ? unsaid : "No supplier breaks today's promise.",
+        unknown.length ? `Not confirmed until these say more: ${unknown.map((name) => short(name).replace("https://", "")).join(", ")}.` : "",
+      ].filter(Boolean).join(" ");
+      item.append(element("h4", PROMISE_LABELS[promise]), element("p", plainValue(value), change ? "value changed" : "value"));
+      if (change) item.append(element("p", `“${sentenceFor(promise, value)}”`));
+      item.append(element("p", why, "why"));
+      return item;
+    }));
+    const changed = keepable.filter((one) => one.brokenBy.length > 0);
+    (byId("keep-try") as HTMLButtonElement).disabled = changed.length === 0;
+  }
+
+  /** Try all the promises the company can keep at once. */
+  tryKeepable(): void {
+    for (const { promise, value, brokenBy } of this.keepable()) {
+      if (brokenBy.length && value !== "not_stated") {
+        this.changes = [...this.changes.filter((other) => other.site !== this.chain.root || other.promise !== promise), { site: this.chain.root, promise, value, quote: sentenceFor(promise, value) }];
+      }
+    }
+    this.show();
+    byId("results").scrollIntoView();
+  }
+
+  undoChanges(): void {
+    this.changes = [];
+    this.show();
+  }
+
+  /** The company's file with the promises it can keep, to edit and publish. */
+  saveDraft(): void {
+    const changes = this.keepable().flatMap(({ promise, value, brokenBy }) =>
+      (brokenBy.length && value !== "not_stated" ? [{ site: this.chain.root, promise, value, quote: sentenceFor(promise, value) }] : []));
+    const file = withChanges(this.chain.files, changes).map(validatePromises).find((checked) => checked.ok && siteKey(checked.file.site) === this.chain.root);
+    if (file?.ok) save("promises.json", "application/json", `${JSON.stringify(file.file, null, 2)}\n`);
+  }
+
+  /** Where a quote comes from, with a link to the page that shows it. */
+  private citation(site: string, source: Source): HTMLElement {
+    const line = element("span", `${nameIn(this.report, site)}, `);
+    const link = element("a", "read it on its site") as HTMLAnchorElement;
+    link.href = openable(source.url);
+    line.append(link);
+    return line;
+  }
+
+  private sourceLine(site: string, source: Source | null): HTMLElement {
+    const line = element("p");
+    if (source) line.append(`“${source.quote}” `, this.citation(site, source));
+    else line.textContent = `${nameIn(this.report, site)}: no source.`;
+    return line;
+  }
+
+  private pathInWords(result: Result): string {
+    return result.path.map((site) => nameIn(this.report, site)).join(" → ");
   }
 
   /** Put both companies' words for one result side by side. */
@@ -130,13 +306,15 @@ class Page {
     const side = (site: string, source: Source | null) => {
       const figure = element("figure");
       const caption = element("figcaption");
-      if (source) caption.append(citation(site, source));
-      else caption.textContent = companyAt(site).name;
+      const trying = this.changes.some((change) => change.site === site && change.promise === result.promise);
+      if (trying) caption.textContent = `${nameIn(this.report, site)}, what if. Nobody has published this.`;
+      else if (source) caption.append(this.citation(site, source));
+      else caption.textContent = nameIn(this.report, site);
       figure.append(element("blockquote", source ? `“${source.quote}”` : "Says nothing about this."), caption);
       return figure;
     };
     const versus = element("div", "", "versus");
-    versus.append(side(ROOT.site, result.rootSource), side(result.supplier.site, result.supplierSource));
+    versus.append(side(this.report.root, result.rootSource), side(result.supplier.site, result.supplierSource));
     const box = byId("evidence");
     box.className = result.verdict;
     box.replaceChildren(
@@ -144,35 +322,39 @@ class Page {
       element("h3", short(result.reason)),
       ...result.notes.map((note) => element("p", `Note: ${short(note)}`)),
       versus,
-      element("p", `${PROMISE_LABELS[result.promise]}: ${pathInWords(result)}`, "path"),
+      element("p", `${PROMISE_LABELS[result.promise]}: ${this.pathInWords(result)}`, "path"),
     );
   }
 
-  private repairItem(report: Report, result: Result): HTMLElement | null {
-    const repair = suggestRepair(report, result);
+  private repairItem(result: Result): HTMLElement | null {
+    const repair = suggestRepair(this.report, result);
     if (!repair) return null;
+    const { promise } = result;
+    const company = nameIn(this.report, this.report.root);
+    const supplier = nameIn(this.report, result.supplier.site);
     const item = element("li");
     const advice = element("div");
     advice.append(
       verdictTag(result.verdict),
-      element("h4", `${PROMISE_LABELS[result.promise]}, ${companyAt(result.supplier.site).name}`),
+      element("h4", `${PROMISE_LABELS[promise]}, ${supplier}`),
       element("p", short(repair.askSupplier)),
     );
     if (repair.changePromise) advice.append(element("p", short(repair.changePromise)));
+    const tries = element("div", "", "tries");
+    const offer = (who: string, site: string, value: Change["value"] | null) => {
+      if (value === null) return;
+      const button = element("button", `What if ${who} changes?`, "quiet");
+      button.setAttribute("type", "button");
+      button.addEventListener("click", () => this.tryOut({ site, promise, value, quote: sentenceFor(promise, value) }));
+      tries.append(button);
+    };
+    offer(supplier, result.supplier.site, repair.supplierValue);
+    offer(company, this.report.root, repair.rootValue);
+    if (tries.childElementCount) advice.append(tries);
+
     const question = element("div", "", "question");
     const text = short(repair.question);
-    const copy = element("button", "Copy this question", "copy");
-    copy.setAttribute("type", "button");
-    copy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-        copy.textContent = "Copied";
-      } catch {
-        copy.textContent = "Could not copy. Select the text instead.";
-      }
-      setTimeout(() => { copy.textContent = "Copy this question"; }, 2500);
-    });
-    question.append(element("strong", "Ask Pebble HR"), element("p", text), copy);
+    question.append(element("strong", `Ask ${company}`), element("p", text), copyButton("Copy this question", () => text));
     item.append(advice, question);
     return item;
   }
@@ -187,16 +369,16 @@ class Page {
     const sources = element("details");
     sources.append(
       element("summary", "Sources and path"),
-      sourceLine(ROOT.site, result.rootSource),
-      sourceLine(result.supplier.site, result.supplierSource),
-      element("p", pathInWords(result)),
+      this.sourceLine(this.report.root, result.rootSource),
+      this.sourceLine(result.supplier.site, result.supplierSource),
+      element("p", this.pathInWords(result)),
     );
     why.append(sources);
     const cells = {
-      Supplier: element("td", companyAt(result.supplier.site).name),
+      Supplier: element("td", nameIn(this.report, result.supplier.site)),
       Promise: element("td", PROMISE_LABELS[result.promise]),
       Verdict: verdict,
-      "Pebble HR": element("td", plainValue(result.rootValue)),
+      Promised: element("td", plainValue(result.rootValue)),
       "Supplier says": element("td", plainValue(result.supplierValue)),
       Why: why,
     };
@@ -207,19 +389,83 @@ class Page {
   }
 }
 
+/** Ask the visitor before reading any file in this step of the chain. */
+function askToRead(hops: Hop[]): Promise<boolean> {
+  const dialog = byId("agree") as HTMLDialogElement;
+  byId("agree-list").replaceChildren(...hops.map(({ site, usedBy, purpose }) => {
+    const item = element("li");
+    item.append(element("strong", BOOK.get(site) ?? site), element("span", `Used by ${short(usedBy)}: ${purpose}`));
+    return item;
+  }));
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise((resolve) => dialog.addEventListener("close", () => resolve(dialog.returnValue === "yes"), { once: true }));
+}
+
 export const page = new Page();
 
+// Checking the customer's choices.
 function customerInForm(): Customer {
   const data = new FormData(form);
   return { plan: String(data.get("plan")), dataTypes: data.getAll("dataType").map(String) };
 }
-
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("change", () => {
   const customer = customerInForm();
   byId("form-error").textContent = customer.dataTypes.length ? "" : "Choose at least one type of data. The results below are for your last choice.";
   if (customer.dataTypes.length) page.check(customer);
 });
+
+// Checking another company.
+const say = (text: string) => { byId("find-status").textContent = text; };
+let busy = false;
+/** Run one check at a time, and tell the visitor what went wrong if it fails. */
+async function run(work: () => Promise<void>): Promise<void> {
+  if (busy) return;
+  busy = true;
+  try {
+    await work();
+  } catch (error) {
+    say(`Nothing was checked: ${(error as Error).message}`);
+  } finally {
+    busy = false;
+  }
+}
+const address = byId("company-address") as HTMLInputElement;
+const checkAddress = () => run(async () => {
+  const site = readAddress(address.value, BOOK);
+  say("Reading its promises.json…");
+  await page.follow([await readFile(site, BOOK)], say);
+});
+byId("find-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void checkAddress();
+});
+byId("find-demo").addEventListener("click", () => {
+  address.value = pages[ROOT.name]!;
+  void checkAddress();
+});
+const paste = byId("paste") as HTMLTextAreaElement;
+const checkPasted = () => run(async () => {
+  let data: unknown;
+  try {
+    data = JSON.parse(paste.value);
+  } catch {
+    throw new Error("the pasted text is not JSON.");
+  }
+  const files = (Array.isArray(data) ? data : [data]).map((one, index) => {
+    const checked = validatePromises(one);
+    if (!checked.ok) throw new Error(`file ${index + 1} does not match the format: ${checked.errors.join("; ")}`);
+    return checked.file;
+  });
+  if (files.length === 0) throw new Error("the list is empty.");
+  await page.follow(files, say);
+});
+byId("paste-check").addEventListener("click", () => void checkPasted());
+
+byId("what-if-undo").addEventListener("click", () => page.undoChanges());
+byId("keep-try").addEventListener("click", () => page.tryKeepable());
+byId("keep-save").addEventListener("click", () => page.saveDraft());
 byId("download").addEventListener("click", () => page.download());
 
 byId("ask-live").addEventListener("click", () => {
@@ -231,6 +477,13 @@ byId("ask-live").addEventListener("click", () => {
   input.focus();
 });
 
-// A browser can keep a visitor's earlier choices after a reload, so check what the form shows.
-const start = customerInForm();
-page.check(start.dataTypes.length ? start : { ...start, dataTypes: ["name", "email", "salary"] });
+page.open(SAVED, { plan: "standard", dataTypes: ["name", "email", "salary"] });
+
+// The page for making a promises.json hands its draft over here.
+const draft = sessionStorage.getItem(DRAFT_KEY);
+if (draft && location.hash === "#draft") {
+  sessionStorage.removeItem(DRAFT_KEY);
+  paste.value = draft;
+  paste.closest("details")!.open = true;
+  void checkPasted();
+}

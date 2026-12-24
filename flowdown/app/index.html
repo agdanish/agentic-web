@@ -17,7 +17,8 @@
     <a class="wordmark" href="#top">Flowdown</a>
     <nav aria-label="Page">
       <a href="#results">Results</a>
-      <a href="#assistant">Ask live</a>
+      <a href="#assistant">Ask the agents</a>
+      <a href="publish.html">Make your file</a>
       <a href="#how">How it works</a>
       <a href="https://github.com/agdanish/agentic-web">GitHub</a>
     </nav>
@@ -27,23 +28,41 @@
     <section class="band hero">
       <div>
         <h1>Find the broken privacy promise in a software supply chain</h1>
-        <p>Pebble HR promises never to train AI on your data. Its supplier says the same. Its supplier's supplier does not. Each company looks fine alone, so Flowdown compares the whole chain.</p>
+        <p>For example, Pebble HR promises never to train AI on your data. Its supplier says the same. Its supplier's supplier does not. Each company looks fine alone, so Flowdown compares the whole chain.</p>
       </div>
       <form id="check-form">
         <fieldset class="segments">
-          <legend>Your Pebble HR plan</legend>
-          <label><input type="radio" name="plan" value="standard" checked><span>Standard</span></label>
-          <label><input type="radio" name="plan" value="enterprise"><span>Enterprise</span></label>
+          <legend id="plan-legend">Your plan</legend>
+          <div id="plans"></div>
         </fieldset>
         <fieldset class="ticks">
           <legend>Your data in it</legend>
-          <label><input type="checkbox" name="dataType" value="name" checked> Names</label>
-          <label><input type="checkbox" name="dataType" value="email" checked> Emails</label>
-          <label><input type="checkbox" name="dataType" value="salary" checked> Salaries</label>
+          <div id="data-types"></div>
         </fieldset>
         <p id="form-error" role="alert"></p>
         <p class="fiction">All four companies are fictional. This is not legal advice.</p>
       </form>
+    </section>
+
+    <section class="band find" aria-labelledby="find-heading">
+      <h2 id="find-heading">Check any company, without an AI key</h2>
+      <p>Flowdown reads the company's own <code>promises.json</code>, then its suppliers', then theirs. It asks you before each step, and sends nothing about you.</p>
+      <form id="find-form">
+        <label for="company-address">Company web address</label>
+        <div class="find-row">
+          <input id="company-address" type="text" inputmode="url" autocomplete="url" placeholder="https://your-company.com" required>
+          <button class="main">Check its chain</button>
+          <button id="find-demo" type="button" class="quiet">Read the demo sites live</button>
+        </div>
+      </form>
+      <details>
+        <summary>Paste a file instead</summary>
+        <label for="paste">One promises.json, or a list of them. The first one is the company to check.</label>
+        <textarea id="paste" rows="8" spellcheck="false"></textarea>
+        <button id="paste-check" type="button" class="quiet">Check this file</button>
+      </details>
+      <p id="find-status" role="status"></p>
+      <p>No file yet? <a href="publish.html">Make a promises.json</a> in a few minutes.</p>
     </section>
 
     <section id="results" class="band" aria-labelledby="result-summary">
@@ -54,6 +73,13 @@
         </div>
         <button id="download" type="button" class="quiet">Download this report</button>
       </div>
+      <div id="what-if" hidden>
+        <div>
+          <strong>What if. Nobody has published these changes:</strong>
+          <ul id="what-if-list"></ul>
+        </div>
+        <button id="what-if-undo" type="button" class="quiet">Undo, show the published terms</button>
+      </div>
       <ul id="result-warnings"></ul>
       <div id="chain"></div>
       <div id="evidence" aria-live="polite"></div>
@@ -62,20 +88,28 @@
       <p class="lead">Either change settles its row. These are suggestions to discuss, not legal advice.</p>
       <ul id="result-repairs"></ul>
 
+      <h3 id="keep-title">What the company can honestly promise</h3>
+      <p class="lead">The closest promises that no supplier breaks, on any plan. They follow from the published files, so check them against what the company really does.</p>
+      <ul id="keep-list"></ul>
+      <p class="buttons">
+        <button id="keep-try" type="button" class="main">Try these on the map</button>
+        <button id="keep-save" type="button" class="quiet">Download as a draft promises.json</button>
+      </p>
+
       <details id="all-results">
         <summary>Every result, with its sources</summary>
         <table>
-          <thead><tr><th>Supplier</th><th>Promise</th><th>Verdict</th><th>Pebble HR says</th><th>Supplier says</th><th>Why</th></tr></thead>
+          <thead><tr><th>Supplier</th><th>Promise</th><th>Verdict</th><th id="root-column">The company says</th><th>Supplier says</th><th>Why</th></tr></thead>
           <tbody id="result-rows"></tbody>
         </table>
       </details>
     </section>
 
     <section id="assistant" class="band assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask the companies live</h2>
+      <h2 id="assistant-heading">Ask the companies' agents</h2>
       <div class="live-intro">
         <div>
-          <p>The results start from saved copies of the demo files. Here, the assistant asks each company's own agent instead. You agree to each one first, then the results above change to what the agents sent.</p>
+          <p>Here, the assistant asks the four demo companies' own agents. You agree to each one first, then the results above change to what the agents sent. After that, ask it to write the messages to the suppliers.</p>
           <p class="assistant-note">Your messages, the companies' answers and the results go to the AI provider you choose in the settings below, on your key. No key goes to the companies.</p>
           <button id="ask-live" type="button">Write the question for me</button>
           <p id="live-done" hidden><a href="#results">The live results are in. See them on the map.</a></p>
@@ -84,7 +118,7 @@
           <li><a href="http://localhost:8080/">Pebble HR</a> <span>makes the promises</span></li>
           <li><a href="http://localhost:8081/">Larkpost Email</a> <span>sends Pebble HR's email</span></li>
           <li><a href="http://localhost:8082/">Cellarstone Backup</a> <span>backs up Larkpost Email</span></li>
-          <li><a href="http://localhost:8083/">Ridgeline Hosting</a> <span>hosts Pebble HR's enterprise customers</span></li>
+          <li><a href="http://localhost:8083/">Tidewell Hosting</a> <span>hosts Pebble HR's enterprise customers</span></li>
         </ul>
       </div>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
@@ -123,6 +157,16 @@
       <p>Flowdown checks what companies say, not what they do. Use the results as questions to ask a vendor.</p>
     </section>
   </main>
+
+  <dialog id="agree" aria-labelledby="agree-title">
+    <form method="dialog">
+      <h2 id="agree-title">Read these companies' files?</h2>
+      <p>Flowdown will read only the public <code>promises.json</code> on each site. It sends no cookies and nothing about you.</p>
+      <ul id="agree-list"></ul>
+      <button value="yes" class="main">Read them</button>
+      <button value="no" class="quiet">Stop here</button>
+    </form>
+  </dialog>
   <footer class="band foot">
     <p>Flowdown, built for the Cognizant Open Agentic Web Challenge. <a href="https://github.com/agdanish/agentic-web">Source code on GitHub</a></p>
   </footer>

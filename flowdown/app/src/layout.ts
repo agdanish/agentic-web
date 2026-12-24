@@ -1,5 +1,5 @@
 import type { Report, Result, Verdict } from "@flowdown/checker";
-import { companyAt } from "./companies.ts";
+import { nameIn } from "./companies.ts";
 import { VERDICT_LABELS } from "./words.ts";
 
 export interface Box {
@@ -45,7 +45,7 @@ export function layOut(report: Report): { boxes: Map<string, Box>; width: number
     const count = results.filter((result) => result.verdict === verdict).length;
     boxes.set(site, {
       site,
-      name: companyAt(site).name,
+      name: nameIn(report, site),
       verdict,
       status: verdict ? `${count} ${VERDICT_LABELS[verdict].toLowerCase()}` : "makes the promises",
       x: margin + x * (width + gapX),

@@ -26,6 +26,11 @@ export class LiveChain {
     return problems;
   }
 
+  /** The files received so far, or null until the root company's file is here. */
+  received(): unknown[] | null {
+    return this.files.has(ROOT.field) ? [...this.files.values()] : null;
+  }
+
   /** Check what has been received. Returns null until the root company's file is here. */
   check(customer: Customer, problems: string[] = []): LiveCheck | null {
     if (!this.files.has(ROOT.field)) return null;
