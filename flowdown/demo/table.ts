@@ -1,4 +1,4 @@
-import { formatValue, PROMISE_LABELS, type Report } from "@flowdown/checker";
+import { formatValue, PROMISE_LABELS, suggestRepair, type Report } from "@flowdown/checker";
 
 /** The header already says that every company is fictional. */
 const shortName = (text: string) => text.replaceAll(" (fictional)", "");
@@ -26,6 +26,8 @@ export function renderReport(report: Report): string {
     if (result.verdict !== "broken" && result.verdict !== "not_stated" && !slowBreach) continue;
     lines.push("", `${result.verdict}: ${PROMISE_LABELS[result.promise]}, ${shortName(result.supplier.name)}`, `  ${shortName(result.reason)}`);
     for (const note of result.notes) lines.push(`  Note: ${note}`);
+    const repair = suggestRepair(report, result);
+    if (repair) lines.push(`  Fix: ${shortName([repair.askSupplier, repair.changePromise].filter(Boolean).join(" "))}`);
     for (const source of [result.rootSource, result.supplierSource]) {
       if (source) lines.push(`  "${source.quote}" ${source.url}`);
     }

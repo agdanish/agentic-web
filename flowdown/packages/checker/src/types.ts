@@ -58,8 +58,18 @@ export interface Warning {
   message: string;
 }
 
+/** One company using another, for drawing the chain. */
+export interface Link {
+  from: string;
+  to: string;
+  /** Whether the customer's data can go this way. */
+  inScope: boolean;
+}
+
 export interface Report {
   root: string;
+  rootName: string;
+  links: Link[];
   /** One result per promise per supplier. Empty when the root company's file is missing. */
   results: Result[];
   warnings: Warning[];

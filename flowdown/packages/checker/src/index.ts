@@ -1,10 +1,11 @@
 import { PROMISE_NAMES, type PromiseName, type PromisesFile } from "@flowdown/schema";
 import { indexFiles, siteKey, walkChain, type Path } from "./chain.ts";
 import { checkAiTraining, checkBreachNotice, checkDataLocation, checkRetention, outcome, type Outcome } from "./rules.ts";
-import type { CheckInput, Report, Result, Source, Verdict, Warning } from "./types.ts";
+import type { CheckInput, Link, Report, Result, Source, Verdict, Warning } from "./types.ts";
 
 export type * from "./types.ts";
 export { formatValue, PROMISE_LABELS } from "./format.ts";
+export { suggestRepair, type Repair } from "./repair.ts";
 
 /** When a supplier is reached in several ways, the first verdict in this list wins. */
 const MOST_SERIOUS_FIRST: Verdict[] = ["broken", "not_stated", "kept", "out_of_scope"];
@@ -13,6 +14,17 @@ function moreSerious(a: Outcome, b: Outcome): boolean {
   const rank = MOST_SERIOUS_FIRST.indexOf(a.verdict) - MOST_SERIOUS_FIRST.indexOf(b.verdict);
   if (rank !== 0) return rank < 0;
   return (a.breachDelay?.supplierHours ?? 0) > (b.breachDelay?.supplierHours ?? 0);
+}
+
+/** Every last step of a path is one link. It is in scope when any path brings the customer's data over it. */
+function linksOf(paths: Path[]): Link[] {
+  const links = new Map<string, Link>();
+  for (const { sites, outOfScope } of paths) {
+    const [from, to] = sites.slice(-2) as [string, string];
+    const key = `${from} ${to}`;
+    links.set(key, { from, to, inScope: links.get(key)?.inScope || !outOfScope });
+  }
+  return [...links.values()];
 }
 
 function sourceOf(file: PromisesFile | undefined, promise: PromiseName): Source | null {
@@ -39,7 +51,7 @@ export function checkChain({ root, files, customer }: CheckInput): Report {
   const rootFile = bySite.get(rootSite);
   if (!rootFile) {
     warnings.push({ code: "root_missing", message: `No valid promises.json for ${rootSite}, so nothing was checked.` });
-    return { root: rootSite, results: [], warnings };
+    return { root: rootSite, rootName: rootSite, links: [], results: [], warnings };
   }
 
   const nameOf = (site: string) => bySite.get(site)?.company ?? site;
@@ -79,7 +91,7 @@ export function checkChain({ root, files, customer }: CheckInput): Report {
       });
     }
   }
-  return { root: rootSite, results, warnings };
+  return { root: rootSite, rootName: rootFile.company, links: linksOf([...pathsBySupplier.values()].flat()), results, warnings };
 
   function checkPath(promise: PromiseName, path: Path): Outcome {
     if (path.outOfScope) return outcome("out_of_scope", path.outOfScope);
