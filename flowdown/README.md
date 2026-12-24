@@ -110,7 +110,19 @@ Open `http://127.0.0.1:8090/`, not `localhost`: a different host name keeps your
 
 After changing `app/src`, `packages` or `demo/companies`, run `npm run build:app`. After changing `site` or `demo/companies`, run `UPSTREAM=<clone> node tools/make-supplier-sites.mjs`. Tests fail when the results are out of date.
 
-Before hosting, replace the four `http://localhost:808x` addresses in `app/flowdown.hocon`, `app/agent-manifest.json` and `app/index.html` with the public https ones, then build the network again.
+The font in `app/fonts` is Literata, under the SIL Open Font License in the same folder. It is served by the page itself, so no font service sees a visitor.
+
+## Host it
+
+The five sites are static files, and each needs its own https address. For Netlify:
+
+1. Make five sites, for example with `npx netlify-cli sites:create --name <name>`, and note their addresses.
+2. Copy `hosts.example.json` to `hosts.json` and put the five addresses in it.
+3. Run `UPSTREAM=<clone> node tools/prepare-hosting.mjs`. It writes `dist/`, with your addresses in place of localhost, and builds the network again.
+4. Upload each folder to its own site: `npx netlify-cli deploy --prod --dir dist/app --site <site id>`, then the same for `hr`, `email`, `backup` and `hosting`.
+5. Check the public sites, as the judges will: `node $UPSTREAM/conformance/check_site.mjs https://<your app address>/`
+
+The submission text and video plan are in [docs/submission.md](docs/submission.md). Netlify reads the `_headers` files. On another host, set the same headers yourself.
 
 ## Limits
 
