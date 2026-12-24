@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "promises.json",
+  "description": "A company's published privacy promises and the suppliers behind them. Format version 0.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "company", "site", "lastUpdated", "promises", "suppliers"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "company": { "$ref": "#/$defs/text" },
+    "site": { "$ref": "#/$defs/httpsUrl" },
+    "lastUpdated": { "type": "string", "format": "date" },
+    "promises": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataLocation", "retention", "aiTraining", "breachNotice"],
+      "properties": {
+        "dataLocation": {
+          "description": "Every region where customer data is stored or processed.",
+          "$ref": "#/$defs/promise",
+          "properties": {
+            "value": {
+              "if": { "type": "string" },
+              "then": { "const": "not_stated" },
+              "else": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "description": "An ISO 3166-1 alpha-2 country code such as US or DE, or EU or EEA.",
+                  "type": "string",
+                  "pattern": "^(EEA|[A-Z]{2})$"
+                }
+              }
+            }
+          }
+        },
+        "retention": {
+          "description": "Days until customer data is deleted after the contract ends.",
+          "$ref": "#/$defs/promise",
+          "properties": {
+            "value": {
+              "if": { "type": "string" },
+              "then": { "const": "not_stated" },
+              "else": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "aiTraining": {
+          "description": "Whether customer data trains AI. opt_in: only if the customer agrees. opt_out: by default, until the customer objects.",
+          "$ref": "#/$defs/promise",
+          "properties": {
+            "value": { "enum": ["never", "opt_in", "opt_out", "yes", "not_stated"] }
+          }
+        },
+        "breachNotice": {
+          "description": "Hours until customers are told about a breach, and whose awareness starts the clock.",
+          "$ref": "#/$defs/promise",
+          "properties": {
+            "value": {
+              "if": { "type": "string" },
+              "then": { "const": "not_stated" },
+              "else": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["hours", "clockStart"],
+                "properties": {
+                  "hours": { "type": "number", "minimum": 0 },
+                  "clockStart": { "enum": ["own_awareness", "supplier_awareness", "not_stated"] }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "suppliers": {
+      "description": "Suppliers that handle customer data. Use an empty list when there are none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["site", "purpose", "dataTypes", "plans"],
+        "properties": {
+          "site": { "$ref": "#/$defs/httpsUrl" },
+          "purpose": { "$ref": "#/$defs/text" },
+          "dataTypes": { "$ref": "#/$defs/textList" },
+          "plans": { "$ref": "#/$defs/textList" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "textList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "httpsUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "promise": {
+      "description": "A value with its source. The source is optional only when the value is not_stated.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {
+        "value": true,
+        "sourceUrl": { "$ref": "#/$defs/httpsUrl" },
+        "sourceQuote": { "$ref": "#/$defs/text" }
+      },
+      "if": { "required": ["value"], "properties": { "value": { "const": "not_stated" } } },
+      "else": { "required": ["sourceUrl", "sourceQuote"] }
+    }
+  }
+}
