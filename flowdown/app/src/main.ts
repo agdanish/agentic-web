@@ -13,6 +13,7 @@ import { COMPANIES, FIELDS, nameIn, ROOT } from "./companies.ts";
 import { copyButton, element, save, short, verdictTag } from "./dom.ts";
 import { followChain, readAddress, readFile, type AddressBook, type Hop } from "./follow.ts";
 import { MOST_SERIOUS_FIRST } from "./layout.ts";
+import { browserStorage, History } from "./history.ts";
 import { LiveChain } from "./live.ts";
 import { downloadReport } from "./report.ts";
 import { DRAFT_KEY, plainValue, sentenceFor } from "./words.ts";
@@ -41,6 +42,8 @@ interface Chain {
   root: string;
   files: readonly unknown[];
   origin: string;
+  /** Read or sent just now, so it can be compared with the last check. */
+  fresh?: boolean;
 }
 
 const SAVED: Chain = { root: ROOT.site, files: [hr, email, backup, hosting], origin: "From saved copies of the demo files. No company was contacted." };
@@ -49,6 +52,7 @@ const SAVED: Chain = { root: ROOT.site, files: [hr, email, backup, hosting], ori
 class Page {
   readonly fields = FIELDS;
   private readonly live = new LiveChain();
+  private readonly history = new History(browserStorage());
   private readonly view = new ChainView(byId("chain"), (result) => this.showEvidence(result));
   private chain: Chain = SAVED;
   private customer: Customer = { plan: "standard", dataTypes: ["name", "email", "salary"] };
@@ -70,6 +74,7 @@ class Page {
     this.customer = customer ?? { plan: plans[0]!, dataTypes };
     this.drawForm(plans, dataTypes);
     this.show();
+    this.showChanges();
   }
 
   /** Follow the chain below these files, asking before each step, then check it. */
@@ -82,6 +87,7 @@ class Page {
     this.open({
       root: siteKey(start[0]!.site),
       files,
+      fresh: true,
       origin: `Read live from ${files.length} ${files.length === 1 ? "file" : "files"}, without AI.${missed.length ? ` Not read: ${missed.join(", ")}.` : ""}`,
     });
     say(missed.length ? "Checked, with some files missing. The results below say which." : "Checked. The results are below.");
@@ -89,8 +95,10 @@ class Page {
   }
 
   /** Check the files the companies' agents sent, show the result and return what the assistant needs to explain it. */
-  checkLive(customer: Customer, context: Record<string, unknown>) {
-    const problems = this.live.receive(context);
+  async checkLive(customer: Customer, context: Record<string, unknown>) {
+    const refused = this.live.receive(context);
+    const { problems: differing, unconfirmed } = await this.live.confirm(context, (site) => readFile(site, BOOK));
+    const problems = [...refused, ...differing];
     const checked = this.live.check(customer, problems);
     if (!checked) {
       return {
@@ -100,10 +108,18 @@ class Page {
       };
     }
     const { received, missing } = checked;
+    const origin = [
+      `Live: sent by the agents of ${received.join(", ")}.`,
+      ...problems,
+      problems.length || unconfirmed.length ? "" : "Each file matches the one on the company's own site.",
+      unconfirmed.length ? `Not confirmed on the company's own site: ${unconfirmed.join(", ")}.` : "",
+      missing.length ? `Not received: ${missing.join(", ")}.` : "",
+    ].filter(Boolean).join(" ");
     this.open({
       root: ROOT.site,
       files: this.live.received()!,
-      origin: `Live: sent by the agents of ${received.join(", ")}.${missing.length ? ` Not received: ${missing.join(", ")}.` : ""}`,
+      fresh: true,
+      origin,
     }, customer);
     byId("live-done").hidden = false;
     return {
@@ -112,6 +128,7 @@ class Page {
       received,
       missing,
       problems,
+      unconfirmed,
       results: this.report.results.map((result) => {
         const { supplier, promise, verdict, reason, notes, path } = result;
         const repair = suggestRepair(this.report, result);
@@ -235,6 +252,36 @@ class Page {
     const first = sorted.find((result) => result.verdict === "broken" && result.promise === "aiTraining") ?? sorted[0];
     if (first) this.view.choose(first);
     else byId("evidence").replaceChildren(element("p", "This company lists no suppliers, so there is nothing to compare."));
+  }
+
+  /** Say what the companies changed since this browser last checked them, and what that broke. */
+  private showChanges(): void {
+    const box = byId("changes");
+    const past = this.chain.fresh ? this.history.record(this.chain.root, this.chain.files, new Date()) : null;
+    byId("forget").hidden = this.history.isEmpty;
+    box.hidden = !past?.changes;
+    if (!past?.changes) {
+      byId("changes-none").textContent = past ? `Nothing has changed since your last check on ${past.since.toLocaleString()}.` : "";
+      return;
+    }
+    byId("changes-none").textContent = "";
+    const { values, added, removed, newlyBroken, settled } = past.changes;
+    const name = (site: string) => nameIn(this.report, site);
+    byId("changes-title").textContent = `Changed since your last check on ${past.since.toLocaleString()}`;
+    byId("changes-list").replaceChildren(
+      ...newlyBroken.map(({ promise, site }) => element("li", `${PROMISE_LABELS[promise]} is now broken by ${name(site)}.`, "worse")),
+      ...settled.map(({ promise, supplier }) => element("li", `${PROMISE_LABELS[promise]} is no longer broken by ${short(supplier)}.`)),
+      ...values.map(({ company, promise, before, after }) => element("li", `${short(company)} changed ${PROMISE_LABELS[promise]} from “${plainValue(before)}” to “${plainValue(after)}”.`)),
+      ...added.map(({ site, usedBy }) => element("li", `${short(usedBy)} now uses ${name(site)}.`)),
+      ...removed.map(({ site, usedBy }) => element("li", `${short(usedBy)} no longer lists ${name(site)}.`)),
+    );
+  }
+
+  forget(): void {
+    this.history.forget();
+    byId("changes").hidden = true;
+    byId("changes-none").textContent = "";
+    byId("forget").hidden = true;
   }
 
   private showKeepable(company: string): void {
@@ -463,6 +510,7 @@ const checkPasted = () => run(async () => {
 });
 byId("paste-check").addEventListener("click", () => void checkPasted());
 
+byId("forget").addEventListener("click", () => page.forget());
 byId("what-if-undo").addEventListener("click", () => page.undoChanges());
 byId("keep-try").addEventListener("click", () => page.tryKeepable());
 byId("keep-save").addEventListener("click", () => page.saveDraft());

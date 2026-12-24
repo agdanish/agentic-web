@@ -33,6 +33,7 @@ export function buildReport(report: Report, results: HTMLElement, made: Date): s
   // It shows one chosen result, and the table has them all.
   copy.querySelector("#evidence")!.remove();
   if (copy.querySelector<HTMLElement>("#what-if")!.hidden) copy.querySelector("#what-if")!.remove();
+  copy.querySelectorAll("p:empty, #changes[hidden]").forEach((empty) => empty.remove());
   copy.querySelectorAll("button").forEach((button) => button.remove());
   copy.querySelectorAll("details").forEach((details) => { details.open = true; });
   const names = new Set([report.rootName, ...report.results.map((result) => result.supplier.name)]);

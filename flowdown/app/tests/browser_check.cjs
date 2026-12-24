@@ -65,7 +65,9 @@ async function liveCheck(browser, model, declined) {
   await page.locator("#ns-router").evaluate((input) => { input.closest("details").open = true; });
   await page.locator("#ns-router").fill(model);
   await page.locator("#ns-model").fill("scripted");
-  await page.getByRole("button", { name: "Save and start" }).click();
+  // Saving reloads the page.
+  await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Save and start" }).click()]);
+  await page.locator("#ns-input").waitFor();
   await page.getByRole("button", { name: "Write the question for me" }).click();
   assert.equal(await page.locator("#ns-input").inputValue(), "Check Pebble HR for a customer on the standard plan, with this data: name, email, salary.");
   await page.getByRole("button", { name: "Send" }).click();
@@ -100,8 +102,9 @@ async function followDemo(browser, refuse) {
     const last = refuse && (await dialog.textContent()).includes(refuse);
     await dialog.getByRole("button", { name: last ? "Stop here" : "Read them" }).click();
     if (last) break;
-    await dialog.waitFor({ state: "hidden" }).catch(() => {});
-    await page.waitForFunction((count) => document.querySelector("#agree").open || document.querySelector("#result-origin").textContent.includes("Read live") || count < 0, step);
+    // Either the next step asks about other sites, or the results are in.
+    await page.waitForFunction((before) => (document.querySelector("#agree").open && !document.querySelector("#agree-list").textContent.includes(before))
+      || document.querySelector("#result-origin").textContent.includes("Read live"), named[0]);
   }
   await page.waitForFunction(() => document.querySelector("#result-origin").textContent.includes("Read live"));
   assert.ok(read.every((url) => url.endsWith("/promises.json")), "more than the public file was read");
@@ -135,6 +138,24 @@ async function newIdeas(browser, folder) {
   const [draft] = await Promise.all([page.waitForEvent("download"), page.locator("#keep-save").click()]);
   assert.equal(JSON.parse(readFileSync(await draft.path(), "utf8")).promises.retention.value, 30);
 
+  // A supplier changes its terms between two checks: put a softer copy in the past.
+  await page.evaluate(() => {
+    const key = "flowdown-check:https://hr.example";
+    const past = JSON.parse(localStorage.getItem(key));
+    past.files.find((file) => file.site === "https://backup.example").promises.aiTraining.value = "never";
+    localStorage.setItem(key, JSON.stringify(past));
+  });
+  await page.getByRole("button", { name: "Read the demo sites live" }).click();
+  for (const port of ["8081", "8082"]) {
+    await page.waitForFunction((text) => document.querySelector("#agree").open && document.querySelector("#agree-list").textContent.includes(text), port);
+    await page.locator("#agree").getByRole("button", { name: "Read them" }).click();
+  }
+  await page.locator("#changes").waitFor();
+  assert.match(await page.locator("#changes-list").textContent(), /AI training is now broken by Cellarstone Backup\..*changed AI training from “Never” to “Yes”/);
+  if (folder) await page.locator("#results").screenshot({ path: `${folder}/changes.png` });
+  await page.getByRole("button", { name: "Forget my past checks" }).click();
+  assert.equal(await page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith("flowdown-check:"))), false);
+
   await page.locator("#company-address").fill("https://192.168.0.1");
   await page.getByRole("button", { name: "Check its chain" }).click();
   assert.match(await page.locator("#find-status").textContent(), /public website/);
@@ -145,6 +166,8 @@ async function makeFile(browser, folder) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`${APP}publish.html`);
   assert.equal(await page.locator("#save").isDisabled(), true);
+  const sent = await page.evaluate((url) => fetch(url).then(() => "sent", () => "refused"), `${APP}links.json`);
+  assert.equal(sent, "refused", "the file page could send what is typed");
   await page.locator('[name="company"]').fill("Acme <b>Notes</b>");
   await page.locator('[name="site"]').fill("https://acme.example");
   await page.locator('[name="aiTraining"]').selectOption("never");
@@ -186,7 +209,7 @@ async function makeFile(browser, folder) {
       "Cellarstone Backup | Retention | Broken",
       "Cellarstone Backup | AI training | Broken",
     ]);
-    assert.match(all.summary, /^2 broken promises .*Live: sent by the agents of Pebble HR, Larkpost Email, Cellarstone Backup, Tidewell Hosting\.$/);
+    assert.match(all.summary, /^2 broken promises .*Live: sent by the agents of Pebble HR, Larkpost Email, Cellarstone Backup, Tidewell Hosting\. Each file matches the one on the company's own site\.$/);
 
     console.log(`Backup company declined:\n  ${partial.summary}`);
     assert.match(partial.summary, /^No broken promises .*Not received: Cellarstone Backup\.$/);

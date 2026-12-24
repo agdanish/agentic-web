@@ -62,13 +62,14 @@
         <button id="paste-check" type="button" class="quiet">Check this file</button>
       </details>
       <p id="find-status" role="status"></p>
+      <button id="forget" type="button" class="quiet" hidden>Forget my past checks in this browser</button>
       <p>No file yet? <a href="publish.html">Make a promises.json</a> in a few minutes.</p>
     </section>
 
     <section id="results" class="band" aria-labelledby="result-summary">
       <div class="heading-row">
         <div>
-          <h2 id="result-summary" role="status">Checking the chain…</h2>
+          <h2 id="result-summary" aria-live="polite">Checking the chain…</h2>
           <p id="result-origin"></p>
         </div>
         <button id="download" type="button" class="quiet">Download this report</button>
@@ -79,6 +80,11 @@
           <ul id="what-if-list"></ul>
         </div>
         <button id="what-if-undo" type="button" class="quiet">Undo, show the published terms</button>
+      </div>
+      <p id="changes-none"></p>
+      <div id="changes" hidden>
+        <h3 id="changes-title"></h3>
+        <ul id="changes-list"></ul>
       </div>
       <ul id="result-warnings"></ul>
       <div id="chain"></div>

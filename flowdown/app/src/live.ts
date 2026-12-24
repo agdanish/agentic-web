@@ -1,5 +1,5 @@
 import { checkChain, type Customer, type Report } from "@flowdown/checker";
-import { validatePromises } from "@flowdown/schema";
+import { validatePromises, type PromisesFile } from "@flowdown/schema";
 import { COMPANIES, ROOT } from "./companies.ts";
 
 export interface LiveCheck {
@@ -11,7 +11,7 @@ export interface LiveCheck {
 
 /** Keeps the files the companies' agents sent since the page opened, and checks them. */
 export class LiveChain {
-  private readonly files = new Map<string, unknown>();
+  private readonly files = new Map<string, PromisesFile>();
 
   /** Take the private context of one agent turn. A file must be valid and name the company that sends in that field. */
   receive(context: Record<string, unknown>): string[] {
@@ -24,6 +24,31 @@ export class LiveChain {
       else this.files.set(field, checked.file);
     }
     return problems;
+  }
+
+  /**
+   * Compare the files in this turn with the ones the companies publish on their own sites.
+   *
+   * Agents of several companies answer in one turn, and any of them could fill in another
+   * one's field. The company's own site settles it: a file that differs is replaced by the
+   * published one. When the site cannot be read, the agent's file stays, and is named.
+   */
+  async confirm(context: Record<string, unknown>, read: (site: string) => Promise<PromisesFile>): Promise<{ problems: string[]; unconfirmed: string[] }> {
+    const problems: string[] = [];
+    const unconfirmed: string[] = [];
+    await Promise.all(COMPANIES.map(async ({ field, site, name }) => {
+      const sent = this.files.get(field);
+      if (context[field] === undefined || !sent) return;
+      try {
+        const published = await read(site);
+        if (sameJson(sent, published)) return;
+        this.files.set(field, published);
+        problems.push(`The file sent for ${name} differs from the one on its own site, so the one on its site was used.`);
+      } catch {
+        unconfirmed.push(name);
+      }
+    }));
+    return { problems, unconfirmed };
   }
 
   /** The files received so far, or null until the root company's file is here. */
@@ -42,4 +67,12 @@ export class LiveChain {
       problems,
     };
   }
+}
+
+/** Whether two parsed JSON values are equal. The order of an object's keys does not matter. */
+function sameJson(a: unknown, b: unknown): boolean {
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return a === b;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const [mine, theirs] = [Object.entries(a), Object.entries(b)];
+  return mine.length === theirs.length && mine.every(([key, value]) => Object.hasOwn(b, key) && sameJson(value, (b as Record<string, unknown>)[key]));
 }

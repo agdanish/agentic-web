@@ -45,6 +45,33 @@ describe("live chain", () => {
     expect(report.results.find((r) => r.supplier.site === "https://hosting.example" && r.promise === "dataLocation")?.verdict).toBe("broken");
   });
 
+  it("uses the company's own site when an agent sends another file for it, and says so", async () => {
+    const chain = new LiveChain();
+    const forged = structuredClone(sent);
+    forged.promises_backup.promises.aiTraining.value = "never";
+    chain.receive(forged);
+    expect(chain.check(customer)!.report.results.filter((result) => result.verdict === "broken")).toHaveLength(1);
+    const byField = Object.values(sent);
+    const { problems, unconfirmed } = await chain.confirm(forged, async (site) => {
+      if (site === "https://hosting.example") throw new Error("down");
+      // Another key order is the same file.
+      return Object.fromEntries(Object.entries(byField.find((file) => file.site === site)).reverse()) as any;
+    });
+    expect(problems).toEqual([expect.stringContaining("Cellarstone Backup differs")]);
+    expect(unconfirmed).toEqual(["Tidewell Hosting"]);
+    expect(chain.check(customer)!.report.results.filter((result) => result.verdict === "broken")).toHaveLength(2);
+  });
+
+  it("reads only the sites of companies whose agent answered in this turn", async () => {
+    const chain = new LiveChain();
+    const context = { promises_hr: sent.promises_hr };
+    chain.receive(context);
+    const read: string[] = [];
+    await chain.confirm(context, async (site) => { read.push(site); return sent.promises_hr; });
+    await chain.confirm({}, async (site) => { read.push(site); return sent.promises_hr; });
+    expect(read).toEqual(["https://hr.example"]);
+  });
+
   it("refuses invalid files, files in another company's field and unknown fields", () => {
     const chain = new LiveChain();
     expect(chain.receive({ promises_hr: sent.promises_backup, promises_email: { company: "x" }, other: sent.promises_hr })).toHaveLength(2);

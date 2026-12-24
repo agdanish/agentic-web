@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The browser itself refuses any request this page's code would make. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>Make a promises.json: Flowdown</title>
   <meta name="description" content="Make a promises.json file, so customers and their agents can check your privacy promises against your suppliers'.">
   <link rel="icon" href="data:,">
