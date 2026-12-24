@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flowdown</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="flowdown.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Flowdown</h1>
+    <p>Find the broken privacy promise in a software supply chain.</p>
+    <p class="notice">All four companies are fictional. Flowdown compares what companies say, not what they do. It is not legal advice.</p>
+
+    <section aria-labelledby="chain-heading">
+      <h2 id="chain-heading">The chain</h2>
+      <ul id="companies">
+        <li><a href="http://localhost:8080/">Pebble HR</a>: HR software. Its promises are the ones checked.</li>
+        <li><a href="http://localhost:8081/">Larkpost Email</a>: sends Pebble HR's email.</li>
+        <li><a href="http://localhost:8082/">Cellarstone Backup</a>: backs up Larkpost Email.</li>
+        <li><a href="http://localhost:8083/">Ridgeline Hosting</a>: hosts Pebble HR's enterprise customers.</li>
+      </ul>
+      <form id="check-form">
+        <label>Plan
+          <select name="plan">
+            <option value="standard">Standard</option>
+            <option value="enterprise">Enterprise</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Your data</legend>
+          <label><input type="checkbox" name="dataType" value="name" checked> Names</label>
+          <label><input type="checkbox" name="dataType" value="email" checked> Emails</label>
+          <label><input type="checkbox" name="dataType" value="salary" checked> Salaries</label>
+        </fieldset>
+        <button>Check the saved demo files</button>
+        <p id="form-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="results" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading">Results</h2>
+      <p id="result-summary" role="status"></p>
+      <ul id="result-warnings"></ul>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Supplier</th><th>Promise</th><th>Verdict</th><th>Pebble HR says</th><th>Supplier says</th><th>Why</th></tr></thead>
+          <tbody id="result-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Check the chain live</h2>
+      <p>The assistant asks each company's own agent for its promises, after you agree, and then this page's code compares them.</p>
+      <p class="assistant-note">Your messages, the companies' answers and the results go to the LLM provider you choose in the settings below, on your key.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

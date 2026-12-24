@@ -12,14 +12,18 @@ Built for the Cognizant Open Agentic Web Challenge.
 
 ## Status
 
-Phase 1, in progress:
+Phase 1, done:
 
 - `promises.json`: an open format for publishing privacy promises
 - A checker that finds conflicts across a supplier chain
 - Four fictional demo companies
 - One minimal agentic website
 
-Planned: supplier map, live agent-to-agent checks, repair suggestions and a downloadable report.
+Phase 2, in progress:
+
+- Live agent-to-agent checks: all four companies have their own agent, and Flowdown asks each one
+
+Planned: supplier map, repair suggestions and a downloadable report.
 
 ## What it checks
 
@@ -104,7 +108,9 @@ flowdown/
 │  ├─ schema/     promises.json format and types
 │  └─ checker/    conflict rules and tests
 ├─ demo/          four fictional companies
-└─ site/          minimal agentic website
+├─ site/          minimal agentic website
+├─ suppliers/     the three suppliers' agentic websites
+└─ app/           the Flowdown website, which asks all four agents
 ```
 
 ## No AI in the verdicts

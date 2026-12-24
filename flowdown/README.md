@@ -23,6 +23,8 @@ npm run demo        # the fictional chain as a table
 | `demo` | Four fictional companies and the table command |
 | `site-plain` | The HR company's page before the starter process |
 | `site` | The same page with its agent. `site/runtime` is the official runtime, copied unchanged |
+| `suppliers` | The three suppliers' agentic sites, made from `site` by `tools/make-supplier-sites.mjs` |
+| `app` | The Flowdown site: asks all four agents live, then checks the chain |
 
 ## Using the checker
 
@@ -67,7 +69,38 @@ Scope is decided first, then missing data, then the comparison.
 
 **Several routes to one supplier.** Each supplier still gets one result per promise: the most serious one, in the order `broken`, `not_stated`, `kept`, `out_of_scope`. Loops are followed once and reported. After 10,000 routes the search stops with a warning, and nothing is then called `kept` or `out_of_scope`.
 
+## Live checks between agents
+
+The Flowdown site in `app` works like this:
+
+1. The visitor asks its assistant to check the chain, for a plan and data types.
+2. The assistant asks each company's own agent for its promises. The visitor agrees to each one on a card first.
+3. Each company's agent reads its `promises.json`. The exact file goes to this page's code as private context (`sly_data`), so no model retypes it.
+4. The page's own code runs the checker and shows the results. The assistant only explains them.
+
+A company that is declined or does not answer is reported as missing, and its promises are `not_stated`. Without a key, the page can still check the saved copies of the demo files.
+
+Try it on one computer, with `UPSTREAM` set as in "Run and check it" below. Run each line in its own terminal, from `flowdown`:
+
+```bash
+node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs site --port 8080 --open-as localhost
+node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs suppliers/email --port 8081 --open-as localhost
+node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs suppliers/backup --port 8082 --open-as localhost
+node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs suppliers/hosting --port 8083 --open-as localhost
+node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs app --port 8090
+```
+
+Open `http://127.0.0.1:8090/`, not `localhost`: a different host name keeps your key's cookie away from the company sites. With the five sites running and Playwright installed, `node app/tests/browser_check.cjs` tests the whole flow in Chrome with a scripted model, so it needs no key.
+
+After changing `app/src`, `packages` or `demo/companies`, run `npm run build:app`. After changing `site` or `demo/companies`, run `UPSTREAM=<clone> node tools/make-supplier-sites.mjs`. Tests fail when the results are out of date.
+
+Before hosting, replace the four `http://localhost:808x` addresses in `app/flowdown.hocon`, `app/agent-manifest.json` and `app/index.html` with the public https ones, then build the network again.
+
 ## Limits
+
+- A live check can ask at most 4 companies per message, once each. That is the official runtime's limit, and the demo uses all 4.
+- The live site only knows the companies it lists. It does not discover new suppliers by itself.
+- Each company's file is matched to its site address, but nothing proves who sent it. A dishonest partner could send a false file.
 
 - It checks what companies **say**, not what they **do**.
 - It is **not legal advice**. Use the results as questions to ask a vendor.
