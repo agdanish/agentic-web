@@ -1,0 +1,64 @@
+name: Flowdown
+
+on:
+  push:
+    paths: ["flowdown/**", ".github/workflows/flowdown.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: flowdown
+
+jobs:
+  tests:
+    name: Tests on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  sites:
+    name: Sites in Chrome, and the official check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: 287d599e180256b79786e30e5a435ef6de88050e
+          path: upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Install a browser, outside the project
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.56.1
+          npx --prefix "$RUNNER_TEMP/browser" playwright install --with-deps chromium
+      - name: Serve the five sites
+        run: |
+          node tools/serve.mjs &
+          curl --silent --fail --output /dev/null --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8090/
+      - run: node app/tests/browser_check.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/browser/node_modules
+      - run: node app/tests/accessibility_check.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/browser/node_modules
+      - name: Official check, without a real model
+        run: |
+          for site in localhost:8080 localhost:8081 localhost:8082 localhost:8083 127.0.0.1:8090; do
+            node ../upstream/conformance/check_site.mjs "http://$site/" --local-site --scripted-only
+          done

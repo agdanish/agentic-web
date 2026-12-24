@@ -18,6 +18,8 @@ Find the broken privacy promise in a software supply chain.
 - **The promise you can keep.** Flowdown works out the closest promise that every supplier supports on every plan, with wording ready to publish.
 - **It works for any company** that publishes the file, without an AI key. A form makes the file in a few minutes.
 - **Other teams' agents can use it.** Any agentic site can call Flowdown's checker.
+- **It keeps watching.** Flowdown shows what a supplier changed since the last check and which promise that broke. A command-line version can stop a company's build.
+- **Agents are not taken at their word.** Each file an agent sends is compared with the one on that company's own site.
 
 **Who it is for.** Small software companies that answer customers' privacy questions, and the customers who ask them. Under GDPR Article 28(4), a processor has to pass its data protection duties on to its own suppliers, so a gap in the chain is its problem too.
 

@@ -27,6 +27,9 @@ Phase 2, done:
 - "What if": try a repair on the whole chain before asking for it
 - The closest promises a company can honestly make, given what its suppliers publish
 - A page that makes a `promises.json`, and a check that other sites' agents can call
+- What a supplier changed since your last check, and which promise that broke
+- Agents' files confirmed against each company's own site
+- A command-line checker that can fail a build on a broken promise
 
 Next: public hosting, and tests with a real model.
 

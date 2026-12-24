@@ -92,11 +92,30 @@ A site has to allow this with `Access-Control-Allow-Origin: *` on its `promises.
 
 This only follows from the published files. It does not know what the company itself does.
 
+## What changed since last time
+
+`compareChains(root, before, after)` says which published values and suppliers changed, and which promises that broke or settled on any plan. The page remembers the last files it read for each company, in this browser only, and shows the changes on the next check. **Forget my past checks** deletes them.
+
+A file that could not be read is never treated as a change.
+
+## On the command line
+
+`cli/flowdown.mjs` is one file that needs only Node.js 20 or later:
+
+```sh
+node cli/flowdown.mjs https://your-company.com
+node cli/flowdown.mjs --file promises.json   # before you publish it
+```
+
+It follows the chain, checks every plan, and exits with 1 when a promise is broken, so a build can stop on it. `--strict` also fails on promises it cannot confirm. `--json` prints data for other tools. Run it on a schedule to hear when a supplier's terms change.
+
 ## For other sites' agents
 
 Any agentic site can call Flowdown's network and use `check_promises_files`: pass the text of each `promises.json`, the first company first, with a plan and data types. It returns the verdicts, repairs and the promises the company can keep. It reads no site and keeps nothing.
 
 ## Live checks between agents
+
+Several companies' agents answer in one turn, and any of them could send a file for another one. So the page compares each file with the one on that company's own site, and only for companies the visitor agreed to ask. If they differ, it uses the published file and says so. If the site cannot be read, it keeps the agent's file and names it as not confirmed.
 
 The Flowdown site in `app` works like this:
 
@@ -119,11 +138,11 @@ Docker is optional, and only for local use. It serves all five sites on ports op
 
 Without Docker, run `npm run sites`. It serves the five sites with the headers from their `_headers` files.
 
-Open `http://127.0.0.1:8090/`, not `localhost`: a different host name keeps your key's cookie away from the company sites. With the five sites running and Playwright installed, `node app/tests/browser_check.cjs` tests the whole flow in Chrome with a scripted model, so it needs no key.
+Open `http://127.0.0.1:8090/`, not `localhost`: a different host name keeps your key's cookie away from the company sites. With the five sites running and Playwright installed, `node app/tests/browser_check.cjs` tests the whole flow in Chrome with a scripted model, so it needs no key. `node app/tests/accessibility_check.cjs` runs axe on the pages (WCAG 2.2 AA). GitHub runs all of these, and the official check without a real model, on every push that changes Flowdown.
 
 `node $UPSTREAM/conformance/check_site.mjs http://127.0.0.1:8090/ --local-site` runs the official check on a running site.
 
-After changing `app/src`, `packages` or `demo/companies`, run `npm run build:app`. After changing `site` or `demo/companies`, run `UPSTREAM=<clone> node tools/make-supplier-sites.mjs`. Tests fail when the results are out of date.
+After changing `app/src`, `packages` or `demo/companies`, run `npm run build`. The format's validator is compiled from `promises.schema.json`, so the pages load no schema library and need no `eval`. After changing `site` or `demo/companies`, run `UPSTREAM=<clone> node tools/make-supplier-sites.mjs`. Tests fail when the results are out of date.
 
 The font in `app/fonts` is Literata, under the SIL Open Font License in the same folder. It is served by the page itself, so no font service sees a visitor.
 
