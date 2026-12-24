@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "pebble_hr"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

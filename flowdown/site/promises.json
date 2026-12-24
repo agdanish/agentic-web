@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "0.1",
+  "company": "Pebble HR (fictional)",
+  "site": "https://hr.example",
+  "lastUpdated": "2026-12-24",
+  "promises": {
+    "dataLocation": {
+      "value": ["EU"],
+      "sourceUrl": "https://hr.example/#privacy",
+      "sourceQuote": "We store and process customer data only in the European Union."
+    },
+    "retention": {
+      "value": 30,
+      "sourceUrl": "https://hr.example/#privacy",
+      "sourceQuote": "We delete all customer data within 30 days after your contract ends."
+    },
+    "aiTraining": {
+      "value": "never",
+      "sourceUrl": "https://hr.example/#privacy",
+      "sourceQuote": "We never use customer data to train AI."
+    },
+    "breachNotice": {
+      "value": { "hours": 48, "clockStart": "own_awareness" },
+      "sourceUrl": "https://hr.example/#privacy",
+      "sourceQuote": "We notify you within 48 hours of becoming aware of a data breach."
+    }
+  },
+  "suppliers": [
+    {
+      "site": "https://email.example",
+      "purpose": "Sending payslips and notifications by email",
+      "dataTypes": ["name", "email", "salary"],
+      "plans": ["standard", "enterprise"]
+    },
+    {
+      "site": "https://hosting.example",
+      "purpose": "Dedicated hosting for enterprise customers",
+      "dataTypes": ["name", "email", "salary"],
+      "plans": ["enterprise"]
+    }
+  ]
+}
