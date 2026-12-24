@@ -13,5 +13,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["packages/*/src", "packages/*/test", "demo", "app/src", "app/tests/*.ts"]
+  "include": ["packages/*/src", "packages/*/test", "demo", "cli/src", "cli/test", "app/src", "app/tests/*.ts"]
 }
