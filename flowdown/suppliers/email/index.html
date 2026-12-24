@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Larkpost Email (fictional)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <main>
+    <p class="notice">Larkpost Email is a fictional company, made up for the Flowdown demo.</p>
+    <h1>Larkpost Email</h1>
+    <p>Email delivery for business software: receipts, payslips and alerts that arrive.</p>
+
+    <section id="privacy" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Our privacy promises</h2>
+      <dl>
+        <dt>Data location</dt>
+        <dd>Not stated.</dd>
+        <dt>Retention</dt>
+        <dd>Message content is deleted 14 days after your account closes.</dd>
+        <dt>AI training</dt>
+        <dd>We do not train AI models on your messages.</dd>
+        <dt>Breach notice</dt>
+        <dd>We tell customers about a breach within 24 hours of discovering it.</dd>
+      </dl>
+      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>.</p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Larkpost Email</h2>
+      <p>The assistant answers questions about our published privacy promises and the suppliers we use.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

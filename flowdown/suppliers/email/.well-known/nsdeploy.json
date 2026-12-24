@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "larkpost_email",
+      "front_man": "larkpost_email_assistant",
+      "aliases": [
+        "larkpost_email",
+        "larkpost_email_assistant"
+      ],
+      "url": "larkpost_email"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

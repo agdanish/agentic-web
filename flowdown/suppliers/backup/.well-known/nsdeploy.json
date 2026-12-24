@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cellarstone_backup",
+      "front_man": "cellarstone_backup_assistant",
+      "aliases": [
+        "cellarstone_backup",
+        "cellarstone_backup_assistant"
+      ],
+      "url": "cellarstone_backup"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

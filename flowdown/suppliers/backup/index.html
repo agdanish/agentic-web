@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cellarstone Backup (fictional)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <main>
+    <p class="notice">Cellarstone Backup is a fictional company, made up for the Flowdown demo.</p>
+    <h1>Cellarstone Backup</h1>
+    <p>Backups for software companies, copied every hour.</p>
+
+    <section id="privacy" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Our privacy promises</h2>
+      <dl>
+        <dt>Data location</dt>
+        <dd>Our data centres are in Germany and Ireland.</dd>
+        <dt>Retention</dt>
+        <dd>Backups are kept for 90 days after termination.</dd>
+        <dt>AI training</dt>
+        <dd>We use stored content to train and improve our AI models.</dd>
+        <dt>Breach notice</dt>
+        <dd>We notify customers within 72 hours of becoming aware of an incident.</dd>
+      </dl>
+      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>.</p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Cellarstone Backup</h2>
+      <p>The assistant answers questions about our published privacy promises and the suppliers we use.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

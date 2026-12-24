@@ -4,6 +4,7 @@ import { checkAiTraining, checkBreachNotice, checkDataLocation, checkRetention, 
 import type { CheckInput, Report, Result, Source, Verdict, Warning } from "./types.ts";
 
 export type * from "./types.ts";
+export { formatValue, PROMISE_LABELS } from "./format.ts";
 
 /** When a supplier is reached in several ways, the first verdict in this list wins. */
 const MOST_SERIOUS_FIRST: Verdict[] = ["broken", "not_stated", "kept", "out_of_scope"];

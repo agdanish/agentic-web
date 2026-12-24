@@ -1,19 +1,4 @@
-import type { PromiseName } from "@flowdown/schema";
-import type { Report, Result } from "@flowdown/checker";
-
-const LABELS: Record<PromiseName, string> = {
-  dataLocation: "Data location",
-  retention: "Retention",
-  aiTraining: "AI training",
-  breachNotice: "Breach notice",
-};
-
-function show(value: Result["rootValue"]): string {
-  if (Array.isArray(value)) return value.join(", ");
-  if (typeof value === "number") return `${value} days`;
-  if (typeof value === "object") return `${value.hours}h, ${value.clockStart}`;
-  return value;
-}
+import { formatValue, PROMISE_LABELS, type Report } from "@flowdown/checker";
 
 /** The header already says that every company is fictional. */
 const shortName = (text: string) => text.replaceAll(" (fictional)", "");
@@ -25,10 +10,10 @@ export function renderReport(report: Report): string {
     ["Supplier", "Promise", "Verdict", "Company says", "Supplier says", "Path"],
     ...report.results.map((result) => [
       shortName(result.supplier.name),
-      LABELS[result.promise],
+      PROMISE_LABELS[result.promise],
       result.verdict,
-      show(result.rootValue),
-      show(result.supplierValue),
+      formatValue(result.rootValue),
+      formatValue(result.supplierValue),
       result.path.map(host).join(" > "),
     ]),
   ];
@@ -39,7 +24,7 @@ export function renderReport(report: Report): string {
   for (const result of report.results) {
     const slowBreach = result.breachDelay?.worstCaseTotalHours != null;
     if (result.verdict !== "broken" && result.verdict !== "not_stated" && !slowBreach) continue;
-    lines.push("", `${result.verdict}: ${LABELS[result.promise]}, ${shortName(result.supplier.name)}`, `  ${shortName(result.reason)}`);
+    lines.push("", `${result.verdict}: ${PROMISE_LABELS[result.promise]}, ${shortName(result.supplier.name)}`, `  ${shortName(result.reason)}`);
     for (const note of result.notes) lines.push(`  Note: ${note}`);
     for (const source of [result.rootSource, result.supplierSource]) {
       if (source) lines.push(`  "${source.quote}" ${source.url}`);

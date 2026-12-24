@@ -1,0 +1,76 @@
+{
+  "brand": "Ridgeline Hosting Assistant",
+  "networks": [
+    {
+      "name": "ridgeline_hosting",
+      "front_man": "ridgeline_hosting_assistant",
+      "hocon": "./ridgeline_hosting.network.json",
+      "description": "Ask about Ridgeline Hosting's published privacy promises and the suppliers it uses. Ridgeline Hosting is a fictional company.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "How long do you keep our data after we leave?",
+        "Do you use our data to train AI?",
+        "Which suppliers handle our data, and on which plans?",
+        "When does your 24-hour breach notice clock start?",
+        "Can you delete my account?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ridgeline_hosting",
+    "front_man": "ridgeline_hosting_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#17604d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ridgeline_hosting",
+        "front_man": "ridgeline_hosting_assistant",
+        "aliases": [
+          "ridgeline_hosting",
+          "ridgeline_hosting_assistant"
+        ],
+        "url": "ridgeline_hosting"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_privacy_promises"
+    ]
+  }
+}

@@ -12,10 +12,12 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "demo": "tsx demo/run.ts"
+    "demo": "tsx demo/run.ts",
+    "build:app": "esbuild app/src/main.ts --bundle --format=esm --target=es2022 --minify --legal-comments=none --outfile=app/flowdown.js"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

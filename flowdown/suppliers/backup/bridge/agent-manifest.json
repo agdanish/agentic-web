@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "cellarstone_backup"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

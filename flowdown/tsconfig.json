@@ -10,7 +10,8 @@
     "noUnusedLocals": true,
     "noEmit": true,
     "skipLibCheck": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["packages/*/src", "packages/*/test", "demo"]
+  "include": ["packages/*/src", "packages/*/test", "demo", "app/src", "app/tests/*.ts"]
 }
