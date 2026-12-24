@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "0.1",
+  "company": "Larkpost Email (fictional)",
+  "site": "https://email.example",
+  "lastUpdated": "2026-12-01",
+  "promises": {
+    "dataLocation": { "value": "not_stated" },
+    "retention": {
+      "value": 14,
+      "sourceUrl": "https://email.example/terms",
+      "sourceQuote": "Message content is deleted 14 days after your account closes."
+    },
+    "aiTraining": {
+      "value": "never",
+      "sourceUrl": "https://email.example/terms",
+      "sourceQuote": "We do not train AI models on your messages."
+    },
+    "breachNotice": {
+      "value": { "hours": 24, "clockStart": "own_awareness" },
+      "sourceUrl": "https://email.example/security",
+      "sourceQuote": "We tell customers about a breach within 24 hours of discovering it."
+    }
+  },
+  "suppliers": [
+    {
+      "site": "https://backup.example",
+      "purpose": "Backups of sent messages",
+      "dataTypes": ["name", "email", "salary"],
+      "plans": ["standard", "enterprise"]
+    }
+  ]
+}

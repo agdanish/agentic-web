@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.1",
+  "company": "Cellarstone Backup (fictional)",
+  "site": "https://backup.example",
+  "lastUpdated": "2026-11-15",
+  "promises": {
+    "dataLocation": {
+      "value": ["DE", "IE"],
+      "sourceUrl": "https://backup.example/locations",
+      "sourceQuote": "Our data centres are in Germany and Ireland."
+    },
+    "retention": {
+      "value": 90,
+      "sourceUrl": "https://backup.example/terms",
+      "sourceQuote": "Backups are kept for 90 days after termination."
+    },
+    "aiTraining": {
+      "value": "yes",
+      "sourceUrl": "https://backup.example/terms",
+      "sourceQuote": "We use stored content to train and improve our AI models."
+    },
+    "breachNotice": {
+      "value": { "hours": 72, "clockStart": "own_awareness" },
+      "sourceUrl": "https://backup.example/terms",
+      "sourceQuote": "We notify customers within 72 hours of becoming aware of an incident."
+    }
+  },
+  "suppliers": []
+}
