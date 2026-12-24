@@ -13,7 +13,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can tell you what Ridgeline Hosting promises about your data, and which suppliers handle it. Ridgeline Hosting is a fictional company.";
+  static GREETING = "I can tell you what Tidewell Hosting promises about your data, and which suppliers handle it. Tidewell Hosting is a fictional company.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

@@ -1,27 +1,27 @@
 {
   "schemaVersion": "0.1",
-  "company": "Ridgeline Hosting (fictional)",
+  "company": "Tidewell Hosting (fictional)",
   "site": "https://hosting.example",
   "lastUpdated": "2026-10-30",
   "promises": {
     "dataLocation": {
       "value": ["US"],
-      "sourceUrl": "https://hosting.example/terms",
+      "sourceUrl": "https://hosting.example/#privacy",
       "sourceQuote": "Dedicated servers run in our United States facility."
     },
     "retention": {
       "value": 30,
-      "sourceUrl": "https://hosting.example/terms",
+      "sourceUrl": "https://hosting.example/#privacy",
       "sourceQuote": "Disks are wiped within 30 days of cancellation."
     },
     "aiTraining": {
       "value": "never",
-      "sourceUrl": "https://hosting.example/terms",
+      "sourceUrl": "https://hosting.example/#privacy",
       "sourceQuote": "We never access or train on hosted data."
     },
     "breachNotice": {
       "value": { "hours": 24, "clockStart": "own_awareness" },
-      "sourceUrl": "https://hosting.example/terms",
+      "sourceUrl": "https://hosting.example/#privacy",
       "sourceQuote": "We report incidents within 24 hours of detection."
     }
   },

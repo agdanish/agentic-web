@@ -1,6 +1,6 @@
 /agent-manifest.json
   Access-Control-Allow-Origin: *
-/ridgeline_hosting.network.json
+/tidewell_hosting.network.json
   Access-Control-Allow-Origin: *
 /links.json
   Access-Control-Allow-Origin: *

@@ -2,13 +2,13 @@
   "protocol": "nsdeploy-link/v1",
   "exports": [
     {
-      "network": "ridgeline_hosting",
-      "front_man": "ridgeline_hosting_assistant",
+      "network": "tidewell_hosting",
+      "front_man": "tidewell_hosting_assistant",
       "aliases": [
-        "ridgeline_hosting",
-        "ridgeline_hosting_assistant"
+        "tidewell_hosting",
+        "tidewell_hosting_assistant"
       ],
-      "url": "ridgeline_hosting"
+      "url": "tidewell_hosting"
     }
   ],
   "imports": [],

@@ -7,17 +7,17 @@
     "dataLocation": { "value": "not_stated" },
     "retention": {
       "value": 14,
-      "sourceUrl": "https://email.example/terms",
+      "sourceUrl": "https://email.example/#privacy",
       "sourceQuote": "Message content is deleted 14 days after your account closes."
     },
     "aiTraining": {
       "value": "never",
-      "sourceUrl": "https://email.example/terms",
+      "sourceUrl": "https://email.example/#privacy",
       "sourceQuote": "We do not train AI models on your messages."
     },
     "breachNotice": {
       "value": { "hours": 24, "clockStart": "own_awareness" },
-      "sourceUrl": "https://email.example/security",
+      "sourceUrl": "https://email.example/#privacy",
       "sourceQuote": "We tell customers about a breach within 24 hours of discovering it."
     }
   },

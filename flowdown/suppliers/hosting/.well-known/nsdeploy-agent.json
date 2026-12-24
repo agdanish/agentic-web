@@ -1,7 +1,7 @@
 {
   "protocol": "nsdeploy-agent-mcp/v1",
-  "network": "ridgeline_hosting",
-  "front_man": "ridgeline_hosting_assistant",
+  "network": "tidewell_hosting",
+  "front_man": "tidewell_hosting_assistant",
   "available": false,
   "reason": "This is a static bundle; a public MCP facade requires an application host."
 }

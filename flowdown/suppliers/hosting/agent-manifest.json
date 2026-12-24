@@ -1,11 +1,11 @@
 {
-  "brand": "Ridgeline Hosting Assistant",
+  "brand": "Tidewell Hosting Assistant",
   "networks": [
     {
-      "name": "ridgeline_hosting",
-      "front_man": "ridgeline_hosting_assistant",
-      "hocon": "./ridgeline_hosting.network.json",
-      "description": "Ask about Ridgeline Hosting's published privacy promises and the suppliers it uses. Ridgeline Hosting is a fictional company.",
+      "name": "tidewell_hosting",
+      "front_man": "tidewell_hosting_assistant",
+      "hocon": "./tidewell_hosting.network.json",
+      "description": "Ask about Tidewell Hosting's published privacy promises and the suppliers it uses. Tidewell Hosting is a fictional company.",
       "tags": [
         "agentified-website"
       ],
@@ -31,8 +31,8 @@
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
-    "network": "ridgeline_hosting",
-    "front_man": "ridgeline_hosting_assistant",
+    "network": "tidewell_hosting",
+    "front_man": "tidewell_hosting_assistant",
     "available": false,
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
@@ -43,13 +43,13 @@
     "protocol": "nsdeploy-link/v1",
     "exports": [
       {
-        "network": "ridgeline_hosting",
-        "front_man": "ridgeline_hosting_assistant",
+        "network": "tidewell_hosting",
+        "front_man": "tidewell_hosting_assistant",
         "aliases": [
-          "ridgeline_hosting",
-          "ridgeline_hosting_assistant"
+          "tidewell_hosting",
+          "tidewell_hosting_assistant"
         ],
-        "url": "ridgeline_hosting"
+        "url": "tidewell_hosting"
       }
     ],
     "imports": [],

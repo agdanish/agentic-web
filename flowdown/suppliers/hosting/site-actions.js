@@ -28,7 +28,7 @@ export class SiteActions {
   static definition() {
     return {
       name: "get_privacy_promises",
-      description: "Read Ridgeline Hosting's published promises.json: its promises on data location, retention (days until deletion after the contract ends), AI training and breach notice, each with its source, and the suppliers it uses, with the data types and customer plans each one covers. For breach notice, clockStart own_awareness means the hours start when Ridgeline Hosting itself finds out, and supplier_awareness when its supplier does. Changes nothing. Call it before answering any question about promises, data or suppliers, and again in each turn that needs it.",
+      description: "Read Tidewell Hosting's published promises.json: its promises on data location, retention (days until deletion after the contract ends), AI training and breach notice, each with its source, and the suppliers it uses, with the data types and customer plans each one covers. For breach notice, clockStart own_awareness means the hours start when Tidewell Hosting itself finds out, and supplier_awareness when its supplier does. Changes nothing. Call it before answering any question about promises, data or suppliers, and again in each turn that needs it.",
       effect: "read",
       inputSchema: {
         type: "object",

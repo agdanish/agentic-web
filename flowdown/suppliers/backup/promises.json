@@ -6,22 +6,22 @@
   "promises": {
     "dataLocation": {
       "value": ["DE", "IE"],
-      "sourceUrl": "https://backup.example/locations",
+      "sourceUrl": "https://backup.example/#privacy",
       "sourceQuote": "Our data centres are in Germany and Ireland."
     },
     "retention": {
       "value": 90,
-      "sourceUrl": "https://backup.example/terms",
+      "sourceUrl": "https://backup.example/#privacy",
       "sourceQuote": "Backups are kept for 90 days after termination."
     },
     "aiTraining": {
       "value": "yes",
-      "sourceUrl": "https://backup.example/terms",
+      "sourceUrl": "https://backup.example/#privacy",
       "sourceQuote": "We use stored content to train and improve our AI models."
     },
     "breachNotice": {
       "value": { "hours": 72, "clockStart": "own_awareness" },
-      "sourceUrl": "https://backup.example/terms",
+      "sourceUrl": "https://backup.example/#privacy",
       "sourceQuote": "We notify customers within 72 hours of becoming aware of an incident."
     }
   },
