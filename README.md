@@ -101,6 +101,16 @@ npm run demo
 }
 ```
 
+## Try the website
+
+With Docker, from `flowdown`:
+
+```bash
+docker compose up --build
+```
+
+Then open `http://127.0.0.1:8090/`. The chain is already checked when the page opens. To ask the four companies' agents live, add a key from an AI provider in the page's settings. See [flowdown/README.md](flowdown/README.md) for running it without Docker, and for hosting.
+
 ## Project structure
 
 ```text
@@ -127,4 +137,4 @@ Plain code decides every verdict, with no AI and no network calls. The same inpu
 
 ## License
 
-See the repository's license.
+[Apache License 2.0](LICENSE). The font and the official runtime copies keep their own license files.
