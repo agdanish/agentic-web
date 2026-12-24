@@ -10,7 +10,16 @@ Find the broken privacy promise in a software supply chain.
 
 **The problem.** An HR company promises never to train AI on your data. Its email supplier promises the same. The email supplier's backup company trains AI on everything it stores. Each company looks fine alone, so the conflict only shows when you compare the whole chain.
 
-**What Flowdown does.** Each company publishes a small `promises.json` file on its own site and has its own agent. Flowdown's agent asks each company's agent for that file, after the visitor agrees. The page then shows every kept, broken and missing promise, with both companies' words side by side, and a question ready to send.
+**What Flowdown does.** Each company publishes a small `promises.json` file on its own site and has its own agent. Flowdown follows the chain from one company to the next, asking the visitor before each step. The page then shows every kept, broken and missing promise, with both companies' words side by side.
+
+**What is new.**
+
+- **Try the fix first.** "What if the backup company stops training AI?" One click checks the whole chain again.
+- **The promise you can keep.** Flowdown works out the closest promise that every supplier supports on every plan, with wording ready to publish.
+- **It works for any company** that publishes the file, without an AI key. A form makes the file in a few minutes.
+- **Other teams' agents can use it.** Any agentic site can call Flowdown's checker.
+
+**Who it is for.** Small software companies that answer customers' privacy questions, and the customers who ask them. Under GDPR Article 28(4), a processor has to pass its data protection duties on to its own suppliers, so a gap in the chain is its problem too.
 
 **Why the agentic web.** The facts belong to the companies, so each company's own agent answers for it. There is no central database, and no backend.
 
@@ -20,20 +29,23 @@ Find the broken privacy promise in a software supply chain.
 
 **Limits.** The four companies are fictional. Flowdown compares what companies say, not what they do. It is not legal advice.
 
-## Video, about two minutes
+## Video, under two minutes
 
-1. Open the page. Read the two quotes on AI training side by side. (20 s)
-2. Follow the red line on the map: HR, email, backup. (15 s)
-3. Press **Write the question for me** and send it. Agree to each company, and show that nothing is contacted before that. (45 s)
-4. Show the live results on the map, then switch to **Enterprise**: the hosting company comes into scope. (20 s)
-5. Copy a question, then download the report. (20 s)
+The rules ask for a public YouTube video under two minutes that shows the project in a browser and has you explaining it. This plan is 1:45.
+
+1. The problem: read the two AI training quotes side by side, and follow the red line on the map. (20 s)
+2. **Read the demo sites live**, agree to each step, no key needed. (20 s)
+3. **What if Cellarstone Backup changes?** One broken promise disappears. (15 s)
+4. **What Pebble HR can honestly promise**, then **Try these on the map**. (20 s)
+5. Ask the agents: agree to each company, then have it write the message to the supplier. (25 s)
+6. Close: make your own file. (5 s)
 
 ## Row for the official directory
 
 In `docs/agentic_websites.md` of `cognizant-ai-labs/agentic-web`:
 
 ```text
-| <app address> | Flowdown | Checks whether a software company's privacy promises hold up against its suppliers' terms, and their suppliers'. Asks each company's own agent, then plain code decides the verdicts. | <Devpost team> | [Link](<app address>/flowdown.network.json) |
+| <app address> | Flowdown | Checks whether a software company's privacy promises hold up against its suppliers' terms, and their suppliers'. Follows the chain live without a key or through each company's own agent, tries out fixes, and finds the promises a company can really keep. Callable by peers: its bridge shares the checker. | <Devpost team> | [Link](<app address>/flowdown.network.json) |
 ```
 
 ## Before submitting

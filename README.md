@@ -23,6 +23,10 @@ Phase 2, done:
 
 - Live agent-to-agent checks: all four companies have their own agent, and Flowdown asks each one
 - A supplier map, repair suggestions and a downloadable report
+- Check any company by its web address, without an AI key, one agreed step at a time
+- "What if": try a repair on the whole chain before asking for it
+- The closest promises a company can honestly make, given what its suppliers publish
+- A page that makes a `promises.json`, and a check that other sites' agents can call
 
 Next: public hosting, and tests with a real model.
 
@@ -109,7 +113,7 @@ With Docker, from `flowdown`:
 docker compose up --build
 ```
 
-Then open `http://127.0.0.1:8090/`. The chain is already checked when the page opens. To ask the four companies' agents live, add a key from an AI provider in the page's settings. See [flowdown/README.md](flowdown/README.md) for running it without Docker, and for hosting.
+Then open `http://127.0.0.1:8090/`. The chain is already checked when the page opens. **Read the demo sites live** follows the real files without a key. To ask the four companies' agents, add a key from an AI provider in the page's settings. See [flowdown/README.md](flowdown/README.md) for running it without Docker, and for hosting.
 
 ## Project structure
 

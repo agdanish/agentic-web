@@ -3,7 +3,7 @@
 //   UPSTREAM=<agentic-web clone> node tools/prepare-hosting.mjs
 // The files in app/ keep their localhost addresses, for local use.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +38,14 @@ for (const file of ["index.html", "flowdown.hocon", "agent-manifest.json"]) {
   let text = readFileSync(target, "utf8");
   for (const [key, local] of Object.entries(LOCAL)) text = text.replaceAll(local, hosts[key]);
   writeFileSync(target, text);
+}
+// The demo companies call themselves hr.example and so on. In public they need their real
+// addresses, so that anyone's tool can follow the chain from one file to the next.
+const texts = (folder) => readdirSync(folder, { recursive: true }).filter((file) => /\.(js|json|html)$/.test(file)).map((file) => path.join(folder, file));
+for (const file of texts(dist).filter((name) => !name.includes(`${path.sep}runtime${path.sep}`))) {
+  let text = readFileSync(file, "utf8");
+  for (const key of Object.keys(LOCAL)) text = text.replaceAll(`https://${key}.example`, hosts[key]);
+  writeFileSync(file, text);
 }
 const build = path.resolve(upstream, "skills/agentify-website/scripts/build_network.mjs");
 execFileSync(process.execPath, [build, path.join(dist, "app/flowdown.hocon"), "--manifest", path.join(dist, "app/agent-manifest.json")], { stdio: ["ignore", "ignore", "inherit"] });

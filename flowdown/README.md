@@ -75,6 +75,27 @@ Scope is decided first, then missing data, then the comparison.
 
 Each suggestion settles its own row. Another supplier can still break the same promise.
 
+## Check any company, without a key
+
+The page can follow a chain that nobody prepared. It reads the company's `promises.json`, then its suppliers', then theirs, straight from their sites.
+
+- The visitor agrees before each step, and sees which addresses will be read, who named them and why.
+- It reads only public https addresses, never one on a private network, even when a file names one. It sends no cookies and no referrer.
+- It stops after 5 steps or 25 companies. A file that is missing, invalid or for another company is named, and its promises are `not_stated`.
+
+A site has to allow this with `Access-Control-Allow-Origin: *` on its `promises.json`. `publish.html` helps a company make the file, and says how to publish it.
+
+## What if, and what a company can honestly promise
+
+- `withChanges(files, changes)` puts changed values into copies of the files. The page uses it to try a repair on the whole chain. Changed values are marked as unpublished.
+- `keepablePromises(root, files)` finds, for each promise, the closest one that no supplier breaks on any plan. A test applies the result to 300 made-up chains, with loops and missing values, and finds nothing broken in any of them.
+
+This only follows from the published files. It does not know what the company itself does.
+
+## For other sites' agents
+
+Any agentic site can call Flowdown's network and use `check_promises_files`: pass the text of each `promises.json`, the first company first, with a plan and data types. It returns the verdicts, repairs and the promises the company can keep. It reads no site and keeps nothing.
+
 ## Live checks between agents
 
 The Flowdown site in `app` works like this:
@@ -82,7 +103,7 @@ The Flowdown site in `app` works like this:
 1. The visitor asks its assistant to check the chain, for a plan and data types.
 2. The assistant asks each company's own agent for its promises. The visitor agrees to each one on a card first.
 3. Each company's agent reads its `promises.json`. The exact file goes to this page's code as private context (`sly_data`), so no model retypes it.
-4. The page's own code runs the checker and shows the results. The assistant only explains them.
+4. The page's own code runs the checker and shows the results. The assistant only explains them, and a second agent writes the message to a supplier.
 
 The page then shows a map of the chain, what to do next and every verdict. **Download this report** saves all of it as one HTML file that works offline and prints.
 
@@ -96,17 +117,11 @@ docker compose up --build
 
 Docker is optional, and only for local use. It serves all five sites on ports open to this computer alone. Run the command again after a change.
 
-Without Docker, set `UPSTREAM` as in "Run and check it" below, and run each line in its own terminal, from `flowdown`:
-
-```bash
-node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs site --port 8080 --open-as localhost
-node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs suppliers/email --port 8081 --open-as localhost
-node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs suppliers/backup --port 8082 --open-as localhost
-node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs suppliers/hosting --port 8083 --open-as localhost
-node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs app --port 8090
-```
+Without Docker, run `npm run sites`. It serves the five sites with the headers from their `_headers` files.
 
 Open `http://127.0.0.1:8090/`, not `localhost`: a different host name keeps your key's cookie away from the company sites. With the five sites running and Playwright installed, `node app/tests/browser_check.cjs` tests the whole flow in Chrome with a scripted model, so it needs no key.
+
+`node $UPSTREAM/conformance/check_site.mjs http://127.0.0.1:8090/ --local-site` runs the official check on a running site.
 
 After changing `app/src`, `packages` or `demo/companies`, run `npm run build:app`. After changing `site` or `demo/companies`, run `UPSTREAM=<clone> node tools/make-supplier-sites.mjs`. Tests fail when the results are out of date.
 
@@ -118,7 +133,7 @@ The five sites are static files, and each needs its own https address. For Netli
 
 1. Make five sites, for example with `npx netlify-cli sites:create --name <name>`, and note their addresses.
 2. Copy `hosts.example.json` to `hosts.json` and put the five addresses in it.
-3. Run `UPSTREAM=<clone> node tools/prepare-hosting.mjs`. It writes `dist/`, with your addresses in place of localhost, and builds the network again.
+3. Run `UPSTREAM=<clone> node tools/prepare-hosting.mjs`. It writes `dist/`, with your addresses in place of localhost and the `.example` names, and builds the network again.
 4. Upload each folder to its own site: `npx netlify-cli deploy --prod --dir dist/app --site <site id>`, then the same for `hr`, `email`, `backup` and `hosting`.
 5. Check the public sites, as the judges will: `node $UPSTREAM/conformance/check_site.mjs https://<your app address>/`
 
@@ -127,7 +142,7 @@ The submission text and video plan are in [docs/submission.md](docs/submission.m
 ## Limits
 
 - A live check can ask at most 4 companies per message, once each. That is the official runtime's limit, and the demo uses all 4.
-- The live site only knows the companies it lists. It does not discover new suppliers by itself.
+- The assistant can ask only the four demo companies' agents. For other companies, the page reads their files without an agent.
 - Each company's file is matched to its site address, but nothing proves who sent it. A dishonest partner could send a false file.
 
 - It checks what companies **say**, not what they **do**.

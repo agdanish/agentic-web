@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "demo": "tsx demo/run.ts",
-    "build:app": "esbuild app/src/main.ts --bundle --format=esm --target=es2022 --minify --legal-comments=none --outfile=app/flowdown.js"
+    "build:app": "esbuild flowdown=app/src/main.ts publish=app/src/publish.ts bridge/checker=app/src/checker.ts --bundle --format=esm --target=es2022 --minify --legal-comments=none --outdir=app",
+    "sites": "node tools/serve.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
