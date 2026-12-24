@@ -88,7 +88,15 @@ The page then shows a map of the chain, what to do next and every verdict. **Dow
 
 A company that is declined or does not answer is reported as missing, and its promises are `not_stated`. Without a key, the page can still check the saved copies of the demo files.
 
-Try it on one computer, with `UPSTREAM` set as in "Run and check it" below. Run each line in its own terminal, from `flowdown`:
+Try it on one computer. The quickest way is Docker, from `flowdown`:
+
+```bash
+docker compose up --build
+```
+
+Docker is optional, and only for local use. It serves all five sites on ports open to this computer alone. Run the command again after a change.
+
+Without Docker, set `UPSTREAM` as in "Run and check it" below, and run each line in its own terminal, from `flowdown`:
 
 ```bash
 node $UPSTREAM/skills/agentify-website/scripts/serve_site.mjs site --port 8080 --open-as localhost

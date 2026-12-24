@@ -1,0 +1,9 @@
+*
+!docker/nginx.conf
+!site
+!suppliers
+!app
+app/src
+**/tests
+**/*.hocon
+**/_headers
