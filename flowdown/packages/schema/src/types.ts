@@ -43,7 +43,10 @@ export interface Supplier {
   site: string;
   purpose: string;
   dataTypes: string[];
+  /** This company's own plans that the supplier is used for. */
   plans: string[];
+  /** The plan this company buys from the supplier, as the supplier names it. */
+  supplierPlan?: string;
 }
 
 export interface PromisesFile {

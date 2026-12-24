@@ -213,6 +213,41 @@ describe("scope", () => {
     expect(find(report, "a", "aiTraining").verdict).toBe("broken");
   });
 
+  describe("plans further down the chain", () => {
+    const chain = (supplierPlan: string | undefined, plans: string[]) => find(check([
+      company("root", promises, [{ site: url("a"), ...(supplierPlan && { supplierPlan }) }]),
+      company("a", promises, [{ site: url("b"), plans }]),
+      company("b", bad),
+    ]), "b", "aiTraining");
+
+    it("uses the plan the company in between buys, not the customer's plan name", () => {
+      expect(chain("business", ["business"]).verdict).toBe("broken");
+      const other = chain("business", ["standard"]);
+      expect(other.verdict).toBe("out_of_scope");
+      expect(other.reason).toContain("The plan root buys is business");
+    });
+
+    it("counts a match with the customer's plan name when no plan is stated", () => {
+      expect(chain(undefined, ["standard"]).verdict).toBe("broken");
+    });
+
+    it("says not_stated, not out_of_scope, when no plan is stated and the names differ", () => {
+      const result = chain(undefined, ["business"]);
+      expect(result.verdict).toBe("not_stated");
+      expect(result.reason).toContain("root does not state which plan it buys from a");
+    });
+
+    it("keeps an unclear path unclear further down", () => {
+      const report = check([
+        company("root", promises, ["a"]),
+        company("a", promises, [{ site: url("b"), plans: ["business"], supplierPlan: "x" }]),
+        company("b", promises, [{ site: url("c"), plans: ["x"] }]),
+        company("c", bad),
+      ]);
+      expect(find(report, "c", "aiTraining").verdict).toBe("not_stated");
+    });
+  });
+
   it("covers a supplier with no file too", () => {
     const report = check([company("root", promises, [{ site: url("a"), plans: ["enterprise"] }])]);
     expect(find(report, "a", "aiTraining").verdict).toBe("out_of_scope");

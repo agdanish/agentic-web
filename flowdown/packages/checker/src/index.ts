@@ -82,6 +82,7 @@ export function checkChain({ root, files, customer }: CheckInput): Report {
 
   function checkPath(promise: PromiseName, path: Path): Outcome {
     if (path.outOfScope) return outcome("out_of_scope", path.outOfScope);
+    if (path.unclear) return outcome("not_stated", path.unclear);
     const site = path.sites.at(-1)!;
     const names = { root: rootFile!.company, supplier: nameOf(site) };
     const ours = rootFile!.promises;

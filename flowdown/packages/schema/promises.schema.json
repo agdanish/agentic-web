@@ -85,7 +85,14 @@
           "site": { "$ref": "#/$defs/httpsUrl" },
           "purpose": { "$ref": "#/$defs/text" },
           "dataTypes": { "$ref": "#/$defs/textList" },
-          "plans": { "$ref": "#/$defs/textList" }
+          "plans": {
+            "description": "This company's own plans that the supplier is used for.",
+            "$ref": "#/$defs/textList"
+          },
+          "supplierPlan": {
+            "description": "The plan this company buys from the supplier, as the supplier names it. It decides which of the supplier's own suppliers are involved.",
+            "$ref": "#/$defs/text"
+          }
         }
       }
     }

@@ -7,6 +7,10 @@ export interface Path {
   sites: string[];
   /** The customer's data types that can reach the supplier along this path. */
   dataTypes: string[];
+  /** The plan in force at the supplier, as the supplier names it, or null when nobody states it. */
+  plan: string | null;
+  /** Why it cannot be told whether the customer's data reaches the supplier, or null when it can. */
+  unclear: string | null;
   /** Why the customer's data does not reach the supplier, or null when it does. */
   outOfScope: string | null;
 }
@@ -62,18 +66,31 @@ function listed(list: string[], wanted: string): boolean {
 function step(from: Path, supplier: Supplier, nameOf: (site: string) => string, customer: Customer): Path {
   const site = siteKey(supplier.site);
   const parent = from.sites.at(-1)!;
-  const next = (dataTypes: string[], outOfScope: string | null): Path => ({ sites: [...from.sites, site], dataTypes, outOfScope });
+  const next = (dataTypes: string[], outOfScope: string | null, unclear = from.unclear): Path => ({
+    sites: [...from.sites, site],
+    dataTypes,
+    plan: supplier.supplierPlan ?? null,
+    unclear,
+    outOfScope,
+  });
 
   if (from.outOfScope) {
     return next([], `This customer's data does not reach ${nameOf(parent)}, so it does not reach ${nameOf(site)} through it.`);
   }
-  if (!listed(supplier.plans, customer.plan)) {
-    return next([], `${nameOf(parent)} uses ${nameOf(site)} for these plans: ${supplier.plans.join(", ")}. The customer's plan is ${customer.plan}.`);
+  const plans = `${nameOf(parent)} uses ${nameOf(site)} for these plans: ${supplier.plans.join(", ")}.`;
+  if (from.plan !== null && !listed(supplier.plans, from.plan)) {
+    const whose = from.sites.length === 1 ? "The customer's plan" : `The plan ${nameOf(from.sites.at(-2)!)} buys`;
+    return next([], `${plans} ${whose} is ${from.plan}.`);
   }
   // Only data that reached the previous company can be passed on.
   const dataTypes = from.dataTypes.filter((type) => listed(supplier.dataTypes, type));
   if (dataTypes.length === 0) {
     return next([], `${nameOf(site)} handles ${supplier.dataTypes.join(", ")} for ${nameOf(parent)}. The customer's data that reaches ${nameOf(parent)} is ${from.dataTypes.join(", ")}.`);
+  }
+  // With no stated plan, the customer's own plan name is only a hint: a match counts, but
+  // a mismatch proves nothing, since each company names its own plans.
+  if (from.plan === null && !listed(supplier.plans, customer.plan)) {
+    return next(dataTypes, null, from.unclear ?? `${plans} ${nameOf(from.sites.at(-2)!)} does not state which plan it buys from ${nameOf(parent)}.`);
   }
   return next(dataTypes, null);
 }
@@ -101,7 +118,7 @@ export function walkChain(
   }
 
   const loops = new Set<string>();
-  const queue: Path[] = [{ sites: [root], dataTypes: customer.dataTypes, outOfScope: null }];
+  const queue: Path[] = [{ sites: [root], dataTypes: customer.dataTypes, plan: customer.plan, unclear: null, outOfScope: null }];
   let complete = true;
   search: for (const path of queue) {
     for (const supplier of suppliersOf(path.sites.at(-1)!)) {

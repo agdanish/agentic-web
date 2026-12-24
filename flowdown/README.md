@@ -42,7 +42,7 @@ const report = checkChain({
 
 Scope is decided first, then missing data, then the comparison.
 
-**Scope.** A supplier is `out_of_scope` when its entry does not list the customer's plan or any of the customer's data types. Data types are followed down the chain: a company can only pass on data that reached it. Everything reached only through an out-of-scope supplier is out of scope too. Names are compared as text, ignoring case.
+**Scope.** A supplier is `out_of_scope` when its entry does not list the plan in force or any of the customer's data types. For a direct supplier, the plan is the customer's. Further down, it is the `supplierPlan` that the company in between buys. If no `supplierPlan` is stated, a match with the customer's plan name counts, and anything else is `not_stated`. Data types are followed down the chain: a company can only pass on data that reached it. Everything reached only through an out-of-scope supplier is out of scope too. Names are compared as text, ignoring case.
 
 **Missing data.** If the company, the supplier or the supplier's file does not state a promise, the result is `not_stated`, never `broken`.
 
@@ -72,7 +72,6 @@ Scope is decided first, then missing data, then the comparison.
 - It checks what companies **say**, not what they **do**.
 - It is **not legal advice**. Use the results as questions to ask a vendor.
 - It trusts the files. It does not check that a quote is really at its source URL.
-- The customer's plan name is compared at every level. A supplier may name its own plans differently, which can make a deeper supplier look `out_of_scope`. The reason names the plans, so check those results.
 - If a supplier in the middle of a path counts its hours from when its own supplier finds out, the added total can be higher than the real one. The result has a note when this applies.
 
 ## The site

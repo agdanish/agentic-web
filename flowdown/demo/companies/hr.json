@@ -30,7 +30,8 @@
       "site": "https://email.example",
       "purpose": "Sending payslips and notifications by email",
       "dataTypes": ["name", "email", "salary"],
-      "plans": ["standard", "enterprise"]
+      "plans": ["standard", "enterprise"],
+      "supplierPlan": "business"
     },
     {
       "site": "https://hosting.example",

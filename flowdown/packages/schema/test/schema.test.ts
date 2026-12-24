@@ -101,6 +101,14 @@ describe("promises.json format", () => {
     expect(validatePromises(file)).toMatchObject({ ok: false });
   });
 
+  it("takes an optional supplierPlan, but not an empty one", () => {
+    const file = example();
+    file.suppliers[0].supplierPlan = "business";
+    expect(validatePromises(file)).toMatchObject({ ok: true });
+    file.suppliers[0].supplierPlan = " ";
+    expect(validatePromises(file)).toMatchObject({ ok: false });
+  });
+
   it.each<[string, unknown]>([
     ["site", "http://hr.example"],
     ["site", "hr.example"],
