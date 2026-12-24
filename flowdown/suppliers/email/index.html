@@ -9,24 +9,30 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
+  <p class="notice">Larkpost Email is a fictional company, made up for the Flowdown demo.</p>
   <main>
-    <p class="notice">Larkpost Email is a fictional company, made up for the Flowdown demo.</p>
-    <h1>Larkpost Email</h1>
-    <p>Email delivery for business software: receipts, payslips and alerts that arrive.</p>
+    <header class="hero">
+      <div>
+        <h1>Larkpost Email</h1>
+        <p>Email delivery for business software: receipts, payslips and alerts that arrive.</p>
+        <a class="button" href="#assistant">Ask our assistant</a>
+      </div>
+      <svg viewBox="0 0 320 240" aria-hidden="true"><path d="M62 74h200v136H62z" fill="#5e2417"/><path d="M50 60h200v136H50z" fill="#fff"/><path d="M50 60l100 78 100-78z" fill="#ffd9c9"/><path d="M50 60l100 78 100-78" fill="none" stroke="#a03d24" stroke-width="5"/><circle cx="250" cy="60" r="24" fill="#ffc23d"/><path d="M240 60l7 8 14-16" fill="none" stroke="#5e2417" stroke-width="5"/></svg>
+    </header>
 
     <section id="privacy" aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">Our privacy promises</h2>
       <dl>
-        <dt>Data location</dt>
-        <dd>Not stated.</dd>
-        <dt>Retention</dt>
-        <dd>Message content is deleted 14 days after your account closes.</dd>
-        <dt>AI training</dt>
-        <dd>We do not train AI models on your messages.</dd>
-        <dt>Breach notice</dt>
-        <dd>We tell customers about a breach within 24 hours of discovering it.</dd>
+        <div><dt>Data location</dt>
+        <dd>Not stated.</dd></div>
+        <div><dt>Retention</dt>
+        <dd>Message content is deleted 14 days after your account closes.</dd></div>
+        <div><dt>AI training</dt>
+        <dd>We do not train AI models on your messages.</dd></div>
+        <div><dt>Breach notice</dt>
+        <dd>We tell customers about a breach within 24 hours of discovering it.</dd></div>
       </dl>
-      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>.</p>
+      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>, so other companies' agents can read them.</p>
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">

@@ -9,24 +9,30 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
+  <p class="notice">Pebble HR is a fictional company, made up for the Flowdown demo.</p>
   <main>
-    <p class="notice">Pebble HR is a fictional company, made up for the Flowdown demo.</p>
-    <h1>Pebble HR</h1>
-    <p>HR software for small teams: staff records, payslips and time off in one place.</p>
+    <header class="hero">
+      <div>
+        <h1>Pebble HR</h1>
+        <p>HR software for small teams: staff records, payslips and time off in one place.</p>
+        <a class="button" href="#assistant">Ask our assistant</a>
+      </div>
+      <!-- picture --><svg viewBox="0 0 320 240" aria-hidden="true"><rect x="92" y="30" width="170" height="196" rx="10" fill="#0c3f33"/><rect x="76" y="18" width="170" height="196" rx="10" fill="#fff"/><circle cx="112" cy="56" r="18" fill="#ffc23d"/><rect x="142" y="42" width="78" height="10" rx="5" fill="#17604d"/><rect x="142" y="60" width="52" height="8" rx="4" fill="#b8d3cb"/><rect x="96" y="94" width="130" height="8" rx="4" fill="#b8d3cb"/><rect x="96" y="114" width="130" height="8" rx="4" fill="#b8d3cb"/><rect x="96" y="134" width="88" height="8" rx="4" fill="#b8d3cb"/><rect x="96" y="166" width="130" height="28" rx="6" fill="#17604d"/></svg><!-- /picture -->
+    </header>
 
     <section id="privacy" aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">Our privacy promises</h2>
       <dl>
-        <dt>Data location</dt>
-        <dd>We store and process customer data only in the European Union.</dd>
-        <dt>Retention</dt>
-        <dd>We delete all customer data within 30 days after your contract ends.</dd>
-        <dt>AI training</dt>
-        <dd>We never use customer data to train AI.</dd>
-        <dt>Breach notice</dt>
-        <dd>We notify you within 48 hours of becoming aware of a data breach.</dd>
+        <div><dt>Data location</dt>
+        <dd>We store and process customer data only in the European Union.</dd></div>
+        <div><dt>Retention</dt>
+        <dd>We delete all customer data within 30 days after your contract ends.</dd></div>
+        <div><dt>AI training</dt>
+        <dd>We never use customer data to train AI.</dd></div>
+        <div><dt>Breach notice</dt>
+        <dd>We notify you within 48 hours of becoming aware of a data breach.</dd></div>
       </dl>
-      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>.</p>
+      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>, so other companies' agents can read them.</p>
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">

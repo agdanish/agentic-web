@@ -9,24 +9,30 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
+  <p class="notice">Cellarstone Backup is a fictional company, made up for the Flowdown demo.</p>
   <main>
-    <p class="notice">Cellarstone Backup is a fictional company, made up for the Flowdown demo.</p>
-    <h1>Cellarstone Backup</h1>
-    <p>Backups for software companies, copied every hour.</p>
+    <header class="hero">
+      <div>
+        <h1>Cellarstone Backup</h1>
+        <p>Backups for software companies, copied every hour.</p>
+        <a class="button" href="#assistant">Ask our assistant</a>
+      </div>
+      <svg viewBox="0 0 320 240" aria-hidden="true"><path d="M70 170v28c0 14 40 24 90 24s90-10 90-24v-28z" fill="#cfc4ea"/><ellipse cx="160" cy="170" rx="90" ry="23" fill="#efeaff"/><path d="M70 112v28c0 14 40 24 90 24s90-10 90-24v-28z" fill="#cfc4ea"/><ellipse cx="160" cy="112" rx="90" ry="23" fill="#efeaff"/><path d="M70 54v28c0 14 40 24 90 24s90-10 90-24V54z" fill="#ffc23d"/><ellipse cx="160" cy="54" rx="90" ry="23" fill="#ffe3a0"/></svg>
+    </header>
 
     <section id="privacy" aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">Our privacy promises</h2>
       <dl>
-        <dt>Data location</dt>
-        <dd>Our data centres are in Germany and Ireland.</dd>
-        <dt>Retention</dt>
-        <dd>Backups are kept for 90 days after termination.</dd>
-        <dt>AI training</dt>
-        <dd>We use stored content to train and improve our AI models.</dd>
-        <dt>Breach notice</dt>
-        <dd>We notify customers within 72 hours of becoming aware of an incident.</dd>
+        <div><dt>Data location</dt>
+        <dd>Our data centres are in Germany and Ireland.</dd></div>
+        <div><dt>Retention</dt>
+        <dd>Backups are kept for 90 days after termination.</dd></div>
+        <div><dt>AI training</dt>
+        <dd>We use stored content to train and improve our AI models.</dd></div>
+        <div><dt>Breach notice</dt>
+        <dd>We notify customers within 72 hours of becoming aware of an incident.</dd></div>
       </dl>
-      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>.</p>
+      <p>The same promises, and the suppliers we use, are in <a href="promises.json">promises.json</a>, so other companies' agents can read them.</p>
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
